@@ -1,7 +1,7 @@
 /* Notes portal (fiches.html): every reading in the official order, with its steps, its shared note
  * and the corpus entries it cites or inserts. Filters: books, contributors and entry types
  * (multi-select, FRM.toggleChoice), note state, chapter (search) and corpus entry (search);
- * four step pins sort by a ticked step.
+ * five step pins sort by the degree of a step.
  * A click opens the reading page on its notes card.
  * Data: notes/index.js (the note of each reading, with its journal) and notes/corpus/index.js (entries and
  * the notes using them), both written by the server and readable without it. */
@@ -9,13 +9,13 @@
   "use strict";
 
   const { esc } = ui;
-  const { store } = FRM;
-  const LAST_STEP = FRM.STEPS[FRM.STEPS.length - 1].id; // ④, the note
+  const degree = (reading, stepId) => FRM.stepState(reading, FRM.STEPS.find((s) => s.id === stepId)).degree;
+  const sheetDegree = (reading) => degree(reading, "sheet"); // ⑤, the note
 
   // books, authors (contributors: created or changed the note), entryTypes: multi-select, null
   // (everything) or a Set of strings (FRM.toggleChoice).
   const filters = { books: null, state: "all", authors: null, entryTypes: null, chapter: "", query: "" };
-  // Step pin: sort by one step, ticked first ("done") or unticked first ("todo"); null = official order.
+  // Step pin: sort by one step, most advanced first ("done") or least ("todo"); null = official order.
   let pin = null;
 
   // ------------------------------------------------------------------ data
@@ -41,8 +41,8 @@
     { value: "all", label: "Tous les readings" },
     { value: "with", label: "Avec fiche", test: (r, note) => note !== null },
     { value: "without", label: "Sans fiche", test: (r, note) => note === null },
-    { value: "unchecked", label: "Fiche écrite, ④ non cochée", test: (r, note) => note !== null && !store.progress.isDone(r.id, LAST_STEP) },
-    { value: "missing", label: "④ cochée sans fiche", test: (r, note) => note === null && store.progress.isDone(r.id, LAST_STEP) },
+    { value: "unchecked", label: "Fiche écrite, ⑤ sous 5", test: (r, note) => note !== null && sheetDegree(r) < FRM.MAX_DEGREE },
+    { value: "missing", label: "⑤ notée sans fiche", test: (r, note) => note === null && sheetDegree(r) > 0 },
   ];
 
   function matches(reading, note, used) {
@@ -78,12 +78,12 @@
       .join("");
   }
 
-  /** Four pins, one per step: a click sorts ticked first, a second unticked first, a third resets. */
+  /** One pin per step: a click sorts the most advanced first, a second the least, a third resets. */
   function stepPins() {
     const pins = FRM.STEPS.map((s) => {
       const active = pin && pin.step === s.id;
       const arrow = active ? (pin.order === "done" ? "↑" : "↓") : "";
-      const state = active ? (pin.order === "done" ? "cochés d'abord" : "non cochés d'abord") : "ordre officiel";
+      const state = active ? (pin.order === "done" ? "les plus avancés d'abord" : "les moins avancés d'abord") : "ordre officiel";
       return `<button type="button" class="step-pin${active ? ` is-${pin.order}` : ""}" data-pin="${s.id}" aria-pressed="${Boolean(active)}" title="${esc(`${s.n}. ${s.label} : ${state}`)}">${s.n}${arrow}</button>`;
     });
     return `<div class="step-pins" role="group" aria-label="Trier par étape"><span class="small muted" title="${esc(ui.stepLegend())}">Trier par étape</span>${pins.join("")}</div>`;
@@ -161,11 +161,10 @@
     let body;
     if (pin) {
       // Sorted by a step: one flat list (the reference FRM-1, QA-4… still says the book),
-      // official order kept inside each half.
-      const ticked = (r) => store.progress.isDone(r.id, pin.step);
-      const first = FRM.readings.filter((r) => ticked(r) === (pin.order === "done"));
-      const rest = FRM.readings.filter((r) => ticked(r) !== (pin.order === "done"));
-      const rows = [...first, ...rest].map(rowOf).filter(Boolean);
+      // official order kept between readings of the same degree (stable sort).
+      const direction = pin.order === "done" ? -1 : 1;
+      const degrees = new Map(FRM.readings.map((r) => [r.id, degree(r, pin.step)]));
+      const rows = [...FRM.readings].sort((a, b) => direction * (degrees.get(a.id) - degrees.get(b.id))).map(rowOf).filter(Boolean);
       shown = rows.length;
       body = `<div class="reading-list">${rows.join("")}</div>`;
     } else {
@@ -198,7 +197,7 @@
 <div class="card">${filterBar()}<div id="fiches"></div></div>`,
     });
 
-    // Re-render after a change (step ticked, save loaded), then refresh the chips and bars;
+    // Re-render after a change (step rated, save loaded), then refresh the chips and bars;
     // the guard stops the frm:change sent by ui.refresh() from looping back here.
     let rendering = false;
     const update = () => {

@@ -14,30 +14,30 @@ sont dans `../CLAUDE.md`.
 
 - **Programme** extrait des PDFs : livres, readings, résumés du study guide,
   learning objectives, chacun avec un lien vers sa page dans le PDF.
-- **Suivi** : 4 étapes par reading (LOs lus, questions faites, simulation
-  Python, fiche de présentation), note de confiance 0–4 par learning
-  objective, profil (prénom, nom).
+- **Suivi** : 5 étapes par reading (cours SchweserNotes lu, questions faites,
+  corpus fait, questions associées au corpus, fiche de présentation), chacune
+  avec un degré de 1 à 5 ; note de confiance 0–4 par learning objective,
+  profil (prénom, nom).
 - **Questions** : les 1 293 QCM AnalystPrep, en entraînement (correction
   immédiate) ou en examen (correction à la fin, compte à rebours), examen
   blanc réparti 20/20/30/30, historique des séries consultable. Périmètre :
-  tout, un livre, un reading, des readings cochés un à un, ou des entrées du corpus. L'étape 2
-  se coche seule quand toutes les questions d'un reading ont été tentées.
+  tout, un livre, un reading, des readings cochés un à un, ou des entrées du corpus.
   Une question peut être « traitée » (exploitée dans les fiches) : état à
   part des marques, avec son reading pour compter sans charger les questions.
 - **Dashboard** : avancement, confiance et réussite, filtrables par livre.
 - **Sauvegarde** : tout l'état en un fichier JSON, exporté dans `save/` et
   rechargeable.
-- **Fiches (étape 4)** : une fiche Markdown par reading, commune à tous,
+- **Fiches (étape 5)** : une fiche Markdown par reading, commune à tous,
   écrite dans `editeur.html` (CodeMirror 6, aperçu en direct, barre
   « Mode maths » en LaTeX, menus « 📚 Corpus » et « 🖼 Images ») ou dans
   Obsidian, affichée sur la page Reading (rendu markdown-it + KaTeX dans le
   navigateur).
 - **Portail des fiches** (`fiches.html`, onglet « Fiches ») : les 62
   readings avec étapes, fiches et entrées utilisées ; filtres livre,
-  contributeur et type (choix multiples), état de la fiche (dont « écrite
-  mais ④ non cochée » et « ④ cochée sans fiche »), recherche de chapitre (un nombre = ce
-  chapitre dans chaque livre) et d'entrée ; pastilles ①–④ pour trier
-  par étape (cochés d'abord, non cochés d'abord, ordre officiel). Lien
+  contributeur et type (choix multiples), état de la fiche (dont « écrite,
+  ⑤ sous 5 » et « ⑤ notée sans fiche »), recherche de chapitre (un nombre = ce
+  chapitre dans chaque livre) et d'entrée ; pastilles ①–⑤ pour trier
+  par degré d'étape (plus avancés d'abord, moins avancés, ordre officiel). Lien
   vers `reading.html?id=N#notes-card`.
 - **Corpus** (`corpus.html`, `entree.html`) : formules, définitions,
   propriétés, théorèmes, produits financiers, simulations et briques de code écrits par nous. Identifiant
@@ -63,10 +63,9 @@ sont dans `../CLAUDE.md`.
   coffre Obsidian ; fiches et entrées y sont des `.md` qu'Obsidian lit et
   modifie (liens, graphe, rétroliens), le site gardant ses éditeurs, les
   QCM, le suivi et l'exécution Python.
-- **Python (étape 3)** : ▶ Exécuter via le serveur (`/api/run`), sortie,
+- **Python** : ▶ Exécuter via le serveur (`/api/run`), sortie,
   erreur et ligne, figures matplotlib ; limite de temps réglable (30 s,
-  300 s max) ; étape ③ cochée après une exécution réussie, pour les
-  readings de la simulation. Une brique est un module :
+  300 s max) ; une exécution ne change aucune étape. Une brique est un module :
   `from briques.donnees_aleatoires import …`.
 
 ## Architecture
@@ -75,6 +74,7 @@ sont dans `../CLAUDE.md`.
   `reading`, `corpus`, `fiches`),
   rendues par des scripts classiques qui remplissent un objet global `FRM`,
   dans l'ordre des balises : `data/curriculum.js` → `store` → `core` →
+  `notes/corpus/index.js` (sur toutes les pages : l'étape ④ en dépend) →
   `questions` → `ui` → (`markdown-it`, `katex`, `markdown`) → `save` →
   `profile` → (`quiz-view`, `charts`) → script de la page. `markdown.js`
   (`FRM.renderMarkdown`, `FRM.renderEntryBox`) et `entry-preview.js` sont
@@ -266,7 +266,7 @@ sont dans `../CLAUDE.md`.
   seules ; la saisie à la main a été ajoutée le 2026-11-19, le corpus devant
   compter beaucoup d'entrées à rattacher. Les trois origines restent
   distinctes (`directReadings`, `noteReadings`, `questionReadings`) ;
-  `readings` est leur union, celle que coche l'étape ③ et que compte
+  `readings` est leur union, celle que compte
   « Non rattachées ». Une citation par une autre entrée ne rattache pas.
   Les 32 entrées déjà rattachées par une fiche ou une question ont reçu leurs
   readings à la main le 2026-11-19 (migration ponctuelle).
@@ -392,6 +392,13 @@ sont dans `../CLAUDE.md`.
   select}`), sans notion d'auteur, tout le monde ajoute et retire. Les
   boutons de base restent dans `toolbar.js` ; `Var` et `Cov` y insèrent
   `\operatorname{…}`.
+- **Cinq étapes à degrés** (choix de Baptiste le 2026-11-29) : la simulation
+  fait partie du corpus. ①, ③, ⑤ se notent à la main et sont seules
+  sauvegardées (`progress`) ; ② (questions tentées, profil) et ④ (questions
+  liées à une entrée, commun) se calculent (`FRM.stepState`). 5 seulement si
+  tout y est. Anciennes coches : « objectives » devient ① à 5, « sheet » ⑤ à 5,
+  « questions » et « simulation » sont ignorées. Couleurs : rampe orange
+  `--step-1` à `--step-5`, validée avec `--ordinal`.
 
 ## Pièges rencontrés
 

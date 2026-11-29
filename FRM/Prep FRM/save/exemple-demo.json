@@ -1,146 +1,179 @@
 {
   "app": "prep-frm",
   "version": 1,
-  "exportedAt": "2026-10-06T14:40:27.940Z",
+  "exportedAt": "2026-09-30T12:00:00.000Z",
+  "note": "Données FICTIVES générées par tools/make_demo_save.py, pour visualiser les graphiques.",
   "profile": {
     "firstName": "Profil",
     "lastName": "Démo"
   },
   "progress": {
     "1": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "2": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "3": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "4": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "5": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "6": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 4
     },
     "7": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 3
     },
     "8": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 4,
+      "sheet": 2
     },
     "9": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 3,
+      "sheet": 1
     },
     "10": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 2
     },
     "11": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 1
     },
     "12": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "13": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "14": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true,
-      "sheet": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 5
     },
     "15": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 4
     },
     "16": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true
+      "course": 5,
+      "corpus": 5,
+      "sheet": 3
     },
     "17": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 4,
+      "sheet": 2
     },
     "18": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 3,
+      "sheet": 1
     },
     "19": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 2
     },
     "20": {
-      "objectives": true
+      "course": 5,
+      "corpus": 1
     },
     "21": {
-      "objectives": true
+      "course": 5
+    },
+    "22": {
+      "course": 4
+    },
+    "23": {
+      "course": 3
+    },
+    "24": {
+      "course": 2
+    },
+    "25": {
+      "course": 1
     },
     "27": {
-      "objectives": true,
-      "questions": true,
-      "simulation": true
+      "course": 5,
+      "corpus": 5
     },
     "28": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 4
     },
     "29": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 3
     },
     "30": {
-      "objectives": true,
-      "questions": true
+      "course": 5,
+      "corpus": 2
     },
     "31": {
-      "objectives": true
+      "course": 5,
+      "corpus": 1
     },
     "32": {
-      "objectives": true
+      "course": 5
+    },
+    "33": {
+      "course": 4
+    },
+    "34": {
+      "course": 3
+    },
+    "35": {
+      "course": 2
+    },
+    "36": {
+      "course": 1
     },
     "47": {
-      "objectives": true,
-      "questions": true
+      "course": 5
     },
     "48": {
-      "objectives": true
+      "course": 5
     },
     "49": {
-      "objectives": true
+      "course": 5
+    },
+    "50": {
+      "course": 4
+    },
+    "51": {
+      "course": 3
+    },
+    "52": {
+      "course": 2
+    },
+    "53": {
+      "course": 1
     }
   },
   "confidence": {
@@ -7760,50 +7793,50 @@
     }
   ],
   "flags": {
-    "52": {
-      "review": true
-    },
-    "209": {
-      "review": true
-    },
-    "250": {
-      "review": true
-    },
-    "378": {
-      "unreadable": true
-    },
-    "1103": {
-      "review": true
-    },
-    "3254": {
-      "review": true
-    },
-    "3274": {
-      "review": true
-    },
-    "3341": {
+    "3762": {
       "review": true
     },
     "3719": {
       "review": true
     },
-    "3731": {
-      "review": true
-    },
-    "3762": {
-      "review": true
-    },
     "3798": {
       "review": true
     },
-    "5315": {
-      "unreadable": true
+    "3254": {
+      "review": true
+    },
+    "1103": {
+      "review": true
+    },
+    "3274": {
+      "review": true
+    },
+    "3731": {
+      "review": true
+    },
+    "5329": {
+      "review": true
+    },
+    "209": {
+      "review": true
+    },
+    "52": {
+      "review": true
+    },
+    "250": {
+      "review": true
+    },
+    "3341": {
+      "review": true
     },
     "5323": {
       "unreadable": true
     },
-    "5329": {
-      "review": true
+    "5315": {
+      "unreadable": true
+    },
+    "378": {
+      "unreadable": true
     },
     "6221": {
       "unreadable": true

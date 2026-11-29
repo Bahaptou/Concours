@@ -132,6 +132,7 @@
         const entries = (await api.listCorpus()).data.entries;
         FRM.registerCorpus(Object.fromEntries(entries.map((entry) => [entry.id, entry])));
         refreshLinkChips(questionId);
+        ui.refresh(); // step ④ and the progress follow the links
         return entries;
       },
       actions: [

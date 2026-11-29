@@ -123,12 +123,9 @@
 
   // ------------------------------------------------------------------ enregistrement
 
-  /** answers : [{ question, choice, ms }]. Coche l'étape ② d'un reading quand sa dernière
-   *  question jamais vue vient d'être tentée (la case reste décochable à la main). */
+  /** answers : [{ question, choice, ms }]. L'étape ② se calcule sur ces réponses (core.js). */
   function recordAnswers(answers, sessionId) {
     if (!answers.length) return;
-    const readingIds = [...new Set(answers.map((a) => a.question.reading))];
-    const seenBefore = new Map(readingIds.map((id) => [id, recordsOf(id).length]));
     const at = Date.now();
     store.attempts.add(
       answers.map(({ question, choice, ms }) => ({
@@ -141,10 +138,6 @@
         session: sessionId || null,
       }))
     );
-    for (const id of readingIds) {
-      const total = FRM.findReading(id).questions.count;
-      if (seenBefore.get(id) < total && recordsOf(id).length >= total) store.progress.set(id, "questions", true);
-    }
   }
 
   // ------------------------------------------------------------------ séries

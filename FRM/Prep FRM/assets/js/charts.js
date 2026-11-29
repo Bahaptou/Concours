@@ -232,8 +232,11 @@
 
   // ------------------------------------------------------------------ carte des étapes
 
-  /** Une ligne par reading : une case par étape, puis la confiance moyenne arrondie.
-   *  groups : [{ title, rows: [{ reading, steps: [booléens], conf }] }] */
+  const degreeLegendItems = () =>
+    Array.from({ length: FRM.MAX_DEGREE + 1 }, (_, d) => ({ key: `deg-${d}`, label: d ? `Étape ${d} / ${FRM.MAX_DEGREE}` : "Non commencée", className: `deg-${d}`, shape: "rect" }));
+
+  /** Une ligne par reading : une case par étape (colorée selon son degré), puis la confiance
+   *  moyenne arrondie. groups : [{ title, rows: [{ reading, steps: [degrés 0..5], conf }] }] */
   function stepMap(groups) {
     const head = `
 <div class="map-row map-head">
@@ -243,8 +246,9 @@
     const line = ({ reading, steps, conf }) => {
       const title = `${reading.tag} · ${reading.title}`;
       const stepCells = FRM.STEPS.map((s, i) => {
-        const id = tip({ title, rows: [{ key: steps[i] ? "done" : "todo", value: steps[i] ? "Fait" : "À faire", label: `${s.n}. ${s.label}` }] });
-        return `<span class="cell ${steps[i] ? "done" : "todo"}" data-tip="${id}"></span>`;
+        const key = `deg-${steps[i]}`;
+        const id = tip({ title, rows: [{ key, value: steps[i] ? `${steps[i]} / ${FRM.MAX_DEGREE}` : "Non commencée", label: `${s.n}. ${s.label}` }] });
+        return `<span class="cell ${key}" data-tip="${id}"></span>`;
       });
       const bucket = conf.mean === null ? "score-none" : `score-${Math.round(conf.mean)}`;
       const value = conf.mean === null ? "Non noté" : `${ui.number(conf.mean, 1)} / 4`;
@@ -412,6 +416,7 @@
     radar,
     scoreBars,
     scoreLegendItems,
+    degreeLegendItems,
     stepMap,
     dumbbells,
     lineChart,

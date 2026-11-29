@@ -1,5 +1,5 @@
 /* Page d'un livre (livre.html?id=N) : ce que couvre le livre selon le study guide,
- * puis la liste de ses readings avec leurs étapes à cocher. */
+ * puis la liste de ses readings avec les degrés de leurs étapes. */
 (function (FRM, ui) {
   "use strict";
 

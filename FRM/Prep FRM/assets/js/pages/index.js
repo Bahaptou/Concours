@@ -21,7 +21,7 @@
   </div>
   ${ui.meter("all", { large: true })}
   ${ui.meter("all", { large: true, kind: "confidence" })}
-  <p class="src">Barre orange : avancement (étapes cochées). Barre bleue : confiance (notes des LOs sur 4).
+  <p class="src">Barre orange : avancement (degrés des étapes). Barre bleue : confiance (notes des LOs sur 4).
   Chaque livre pèse son poids à l'examen (${esc(FRM.sources.studyGuide.title)}) : ${weights}. <a href="dashboard.html">Voir le dashboard</a>.</p>
 </div>`;
   }
@@ -34,7 +34,7 @@
 <h2>Prochaine étape</h2>
 <div class="next-step">
   <div>
-    <div class="what">Livre ${book.id} · Chapitre ${reading.chapter} · étape ${step.n} : ${esc(step.label)}</div>
+    <div class="what">Livre ${book.id} · Chapitre ${reading.chapter} · étape ${step.n} : ${esc(step.label)} (${next.degree} / ${FRM.MAX_DEGREE})</div>
     <div class="title">${esc(reading.title)}</div>
   </div>
   <a class="btn" href="${ui.readingHref(reading)}">Ouvrir le reading</a>
@@ -79,7 +79,7 @@
     return `
 <div class="card">
   <h2>La méthode</h2>
-  <p>Pour chaque reading, quatre étapes à cocher. C'est notre façon de travailler, pas un contenu des documents.</p>
+  <p>Pour chaque reading, cinq étapes, chacune avec un degré de 1 à ${FRM.MAX_DEGREE} : ② et ④ se calculent d'après les questions faites et les questions liées au corpus, les autres se notent à la main. C'est notre façon de travailler, pas un contenu des documents.</p>
   <ol class="method">${steps}</ol>
   <p style="margin-top:10px">Chaque learning objective reçoit aussi une note de confiance sur 4 : ${ui.scoreLegend()}.
   Re-cliquer sur la note l'efface.</p>

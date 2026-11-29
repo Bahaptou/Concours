@@ -1,14 +1,10 @@
 /* Running Python code (simulations and bricks of the corpus): the run panel, and the single
  * place that knows how code is executed. Today the local server runs it (POST /api/run);
- * another engine (e.g. Pyodide in the browser) would only replace `execute` below.
- *
- * A successful run ticks step ③ of the readings of the simulation (those of the notes using it
- * and of its linked questions). */
+ * another engine (e.g. Pyodide in the browser) would only replace `execute` below. */
 (function (FRM, ui) {
   "use strict";
 
   const { esc } = ui;
-  const { store } = FRM;
   const SETTINGS_KEY = "frm-part1.runner.v1";
   const DEFAULT_TIMEOUT = 30;
   const MAX_TIMEOUT = 300; // same bounds as the server (backend/simulations.py)
@@ -112,7 +108,7 @@
 
   // ------------------------------------------------------------------ panel
 
-  function renderResult(box, result, readings) {
+  function renderResult(box, result) {
     const status = result.ok
       ? `<span class="run-ok">✓ Terminé en ${ui.number(result.durationMs / 1000, 1)} s</span>`
       : result.timedOut
@@ -132,19 +128,15 @@
 </div>`
       )
       .join("");
-    const ticked = result.ok && readings.length
-      ? `<div class="small muted">Étape ③ cochée : ${readings.map((r) => esc(FRM.findReading(r)?.tag || `R${r}`)).join(", ")}.</div>`
-      : "";
-    box.innerHTML = `<div class="run-status">${status}</div>${bricks}${stdout}${stderr}${figures ? `<div class="run-figures">${figures}</div>` : ""}${ticked}`;
+    box.innerHTML = `<div class="run-status">${status}</div>${bricks}${stdout}${stderr}${figures ? `<div class="run-figures">${figures}</div>` : ""}`;
   }
 
   /**
    * Run panel under a piece of code. Options:
-   *   code: () => string (read at each click: the editor's current text, or the stored code);
-   *   readings: () => [reading ids] whose step ③ a success ticks.
+   *   code: () => string (read at each click: the editor's current text, or the stored code).
    * Returns the panel element. Without the server, a hint replaces the button.
    */
-  function panel({ code, readings = () => [] }) {
+  function panel({ code }) {
     const root = Object.assign(document.createElement("div"), { className: "run-panel" });
     if (!available()) {
       root.innerHTML = `<span class="small muted">Pour exécuter ce code, lance <code>Lancer Prep FRM.bat</code>.</span>`;
@@ -175,11 +167,8 @@
       box.innerHTML = `<div class="run-status muted">Exécution…</div>`;
       try {
         const result = await execute(code(), Number(input.value) || DEFAULT_TIMEOUT);
-        const ids = result.ok ? readings() : [];
-        ids.forEach((id) => store.progress.set(id, "simulation", true));
         figures = result.figures;
-        renderResult(box, result, ids);
-        if (ids.length) ui.refresh();
+        renderResult(box, result);
       } catch (error) {
         box.innerHTML = `<div class="run-status"><span class="run-ko">⚠ ${esc(error.message)}</span></div>`;
       } finally {
@@ -190,12 +179,12 @@
   }
 
   /** Puts a run panel in every `[data-run-entry]` slot of `container`: the stored code of that
-   *  corpus entry, ticking the entry's readings. */
+   *  corpus entry. */
   function mountSlots(container) {
     container.querySelectorAll("[data-run-entry]").forEach((slot) => {
       const entry = FRM.findEntry(slot.dataset.runEntry);
       if (!entry || !entry.code) return;
-      slot.replaceChildren(panel({ code: () => entry.code, readings: () => entry.readings }));
+      slot.replaceChildren(panel({ code: () => entry.code }));
     });
   }
 

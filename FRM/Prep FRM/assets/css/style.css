@@ -62,7 +62,9 @@
 /* ---------------------------------------------------------------- couleurs des données
    Validées avec le script du skill dataviz sur les surfaces des cartes (#ffffff / #1b2238) :
    séries = palette catégorielle, slots 1 et 2 ; notes 0→4 = rampe ordinale bleue.
-   --score-ink-N : couleur du texte posé sur une case de note N (contraste suffisant). */
+   --score-ink-N : couleur du texte posé sur une case de note N (contraste suffisant).
+   Degrés des étapes 1→5 = rampe ordinale orange (celle de l'avancement), validée avec --ordinal
+   le 2026-11-29 ; --step-ink-N : texte posé dessus. */
 
 :root{
   --viz-conf:#2a78d6;
@@ -71,6 +73,8 @@
   --bad:#d03b3b; --bad-soft:#f8dcdc;
   --score-0:#86b6ef; --score-1:#5598e7; --score-2:#2a78d6; --score-3:#1c5cab; --score-4:#104281;
   --score-ink-0:#1a2744; --score-ink-1:#1a2744; --score-ink-2:#ffffff; --score-ink-3:#ffffff; --score-ink-4:#ffffff;
+  --step-1:#f29b73; --step-2:#eb6834; --step-3:#c8501f; --step-4:#9d3c14; --step-5:#6f2a0d;
+  --step-ink-1:#1a2744; --step-ink-2:#1a2744; --step-ink-3:#ffffff; --step-ink-4:#ffffff; --step-ink-5:#ffffff;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -80,6 +84,8 @@
     --bad:#e66767; --bad-soft:#3a2426;
     --score-0:#256abf; --score-1:#3987e5; --score-2:#6da7ec; --score-3:#9ec5f4; --score-4:#cde2fb;
     --score-ink-0:#ffffff; --score-ink-1:#ffffff; --score-ink-2:#12172a; --score-ink-3:#12172a; --score-ink-4:#12172a;
+    --step-1:#8a3a17; --step-2:#b34c1f; --step-3:#d95926; --step-4:#f08a5f; --step-5:#f8bda3;
+    --step-ink-1:#ffffff; --step-ink-2:#ffffff; --step-ink-3:#12172a; --step-ink-4:#12172a; --step-ink-5:#12172a;
   }
 }
 :root[data-theme="dark"]{
@@ -89,6 +95,8 @@
   --bad:#e66767; --bad-soft:#3a2426;
   --score-0:#256abf; --score-1:#3987e5; --score-2:#6da7ec; --score-3:#9ec5f4; --score-4:#cde2fb;
   --score-ink-0:#ffffff; --score-ink-1:#ffffff; --score-ink-2:#12172a; --score-ink-3:#12172a; --score-ink-4:#12172a;
+  --step-1:#8a3a17; --step-2:#b34c1f; --step-3:#d95926; --step-4:#f08a5f; --step-5:#f8bda3;
+  --step-ink-1:#ffffff; --step-ink-2:#ffffff; --step-ink-3:#12172a; --step-ink-4:#12172a; --step-ink-5:#12172a;
 }
 
 /* ---------------------------------------------------------------- base */
@@ -106,7 +114,7 @@ body{
 h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif; font-weight:600; color:var(--ink); margin:0;}
 code,.mono{font-family:ui-monospace,"Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;}
 a{color:var(--primary);}
-a:focus-visible, button:focus-visible, input:focus-visible + .chip{outline:2px solid var(--accent); outline-offset:2px;}
+a:focus-visible, button:focus-visible, select:focus-visible + .chip{outline:2px solid var(--accent); outline-offset:2px;}
 
 /* ---------------------------------------------------------------- en-tête et navigation */
 
@@ -294,15 +302,22 @@ ol.method li:last-child{margin-bottom:0;}
 .reading-row .meta a{color:var(--muted);}
 @media (max-width:640px){.reading-row{flex-wrap:wrap;} .reading-row .chips{width:100%; padding-left:42px;}}
 
-/* Pastilles d'étapes ①②③④ (case à cocher visuellement masquée) */
+/* Pastilles d'étapes ①–⑤, colorées selon leur degré (choix par une liste visuellement masquée) */
 .chips{display:flex; gap:6px; flex:0 0 auto;}
 .chip-box{position:relative; cursor:pointer;}
-.chip-box input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
+.chip-box.is-computed{cursor:default;}
+.chip-box select{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
 .chip{
   display:flex; align-items:center; justify-content:center; width:26px; height:26px;
   border:1.5px solid var(--line); border-radius:50%; font-size:12px; font-weight:700; color:var(--muted); background:var(--surface);
 }
-.chip-box input:checked + .chip{background:var(--good); border-color:var(--good); color:var(--bg);}
+.chip-box.is-computed .chip{border-style:dashed;}
+:is(.chip, .degree-box):is(.deg-1, .deg-2, .deg-3, .deg-4, .deg-5){border-color:transparent;}
+:is(.chip, .degree-box).deg-1{background:var(--step-1); color:var(--step-ink-1);}
+:is(.chip, .degree-box).deg-2{background:var(--step-2); color:var(--step-ink-2);}
+:is(.chip, .degree-box).deg-3{background:var(--step-3); color:var(--step-ink-3);}
+:is(.chip, .degree-box).deg-4{background:var(--step-4); color:var(--step-ink-4);}
+:is(.chip, .degree-box).deg-5{background:var(--step-5); color:var(--step-ink-5);}
 
 /* ---------------------------------------------------------------- page d'un reading */
 
@@ -318,8 +333,17 @@ ol.method li:last-child{margin-bottom:0;}
 
 .check-item{display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--line);}
 .check-item:last-child{border-bottom:none;}
-.check-item input[type="checkbox"]{margin-top:3px; width:16px; height:16px; flex:0 0 auto;}
-.check-item label{flex:1; cursor:pointer;}
+.check-item .step-text{flex:1;}
+.step-degree{flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
+.degrees{display:inline-flex; gap:4px;}
+.degree-box{
+  display:flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; border-radius:7px;
+  border:1.5px solid var(--line); background:var(--surface); color:var(--muted); font:inherit; font-size:12.5px; font-weight:700;
+}
+button.degree-box{cursor:pointer;}
+button.degree-box:hover{border-color:var(--viz-prog);}
+.degrees.is-computed .degree-box{border-style:dashed;}
+@media (max-width:640px){.check-item{flex-wrap:wrap;} .step-degree{align-items:flex-start;}}
 .check-item .ctitle{font-weight:600; font-size:13.8px;}
 .check-item .cdesc{font-size:12.5px; color:var(--muted);}
 
@@ -378,7 +402,12 @@ pre.code-block code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
 /* Pastilles de couleur partagées (graphiques, légendes, info-bulles) */
 .s-conf{background:var(--viz-conf);}
 .s-prog, .done{background:var(--viz-prog);}
-.todo, .score-none{background:var(--surface-2); box-shadow:inset 0 0 0 1px var(--line);}
+.todo, .score-none, .cell.deg-0, .key.deg-0{background:var(--surface-2); box-shadow:inset 0 0 0 1px var(--line);}
+:is(.cell, .key).deg-1{background:var(--step-1);}
+:is(.cell, .key).deg-2{background:var(--step-2);}
+:is(.cell, .key).deg-3{background:var(--step-3);}
+:is(.cell, .key).deg-4{background:var(--step-4);}
+:is(.cell, .key).deg-5{background:var(--step-5);}
 .score-0{background:var(--score-0);}
 .score-1{background:var(--score-1);}
 .score-2{background:var(--score-2);}
@@ -444,7 +473,7 @@ button.legend-item[aria-pressed="false"]{opacity:0.45; text-decoration:line-thro
 
 /* Carte des étapes */
 .step-map{display:flex; flex-direction:column; gap:3px;}
-.map-row{display:grid; grid-template-columns:minmax(0, 1fr) repeat(4, 20px) 30px; column-gap:3px; align-items:center;}
+.map-row{display:grid; grid-template-columns:minmax(0, 1fr) repeat(5, 20px) 30px; column-gap:3px; align-items:center;}
 .map-head .map-col{font-size:11px; font-weight:700; color:var(--muted); text-align:center;}
 .map-head .map-col:last-child{text-align:right; padding-right:5px;}
 .map-group{font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin:12px 0 4px 0;}

@@ -37,7 +37,7 @@ Pour passer de l'un à l'autre : 💾 Sauvegarder d'un côté, 📂 Charger de l
 - **Question** (`question.html?reading=N&q=ID`) : une question hors de toute série : essai libre non
   enregistré, correction, marques, liens au corpus, historique (chaque essai et sa série). « S'entraîner »
   en fait une série d'une question, enregistrée.
-- **Livre** (`livre.html?id=N`) et **Reading** (`reading.html?id=N`) : programme, étapes à cocher, note de
+- **Livre** (`livre.html?id=N`) et **Reading** (`reading.html?id=N`) : programme, degrés des étapes, note de
   confiance sur 4 par learning objective, « Things to Remember » et calculs des corrigés AnalystPrep
   (avec lien vers la page du PDF), suivi des questions, simulations Python, notre fiche (commune, avec qui
   l'a créée et modifiée), entrées du
@@ -72,10 +72,10 @@ Pour passer de l'un à l'autre : 💾 Sauvegarder d'un côté, 📂 Charger de l
   vide) pour zoomer, boutons « Tout voir » et « 1:1 » en haut à droite.
 - **Fiches** (`fiches.html`) : les 62 readings avec leurs étapes, leurs fiches et les entrées du corpus
   qu'elles citent ou insèrent ; filtres par livre, contributeur et type d'entrée (choix multiples, comme sur
-  la page Corpus), état de la fiche (dont « fiche écrite mais ④ non cochée » et « ④ cochée sans
+  la page Corpus), état de la fiche (dont « fiche écrite, ⑤ sous 5 » et « ⑤ notée sans
   fiche »), recherche d'un chapitre (« 10 » donne
-  FRM-10, QA-10, FMP-10, VRM-10 ; ou un nom) et d'une entrée. Les pastilles ①②③④ en haut à droite
-  trient par étape : cochés d'abord, puis non cochés d'abord, puis ordre officiel. Un clic ouvre la
+  FRM-10, QA-10, FMP-10, VRM-10 ; ou un nom) et d'une entrée. Les pastilles ①–⑤ en haut à droite
+  trient par degré : plus avancés d'abord, puis moins avancés, puis ordre officiel. Un clic ouvre la
   page du reading sur la fiche.
 - **Éditeur de fiche** (`editeur.html?reading=N`, bouton « ✎ Éditer ma fiche » de la page Reading) et
   **éditeur d'entrée** (`entree.html`, `entree.html?id=bayes`).
@@ -84,7 +84,14 @@ Il n'y a pas de cours dans les PDFs du dossier `FRM/` (pas les livres GARP) : le
 d'une fiche est l'encadré « Things to Remember » des corrigés. Les formules, elles, sont dans les calculs
 des corrigés, repris tels quels dans la carte « Things to Remember » de chaque reading.
 
-## Fiches (étape ④)
+## Étapes
+
+Cinq par reading, chacune de 1 à 5 : ① Cours SchweserNotes lu, ② Questions AnalystPrep faites, ③ Corpus
+fait (simulations comprises), ④ Questions associées au corpus, ⑤ Fiche de présentation. ①, ③ et ⑤ se
+notent à la main (re-cliquer efface). ② suit les questions tentées, ④ les questions liées à au moins une
+entrée : 5 quand toutes y sont.
+
+## Fiches (étape ⑤)
 
 Chaque reading a **une fiche, commune** : chacun l'écrit et la modifie, en **Markdown** (formules en
 LaTeX), dans l'éditeur du site ou dans Obsidian :
@@ -170,7 +177,7 @@ activer Obsidian Sync ni Publish.
 - L'historique (« Créée par … ») vient de git : une modification n'a d'auteur qu'une fois commitée. Pour
   des initiales justes, chacun règle son nom une fois : `git config user.name "Prénom Nom"`.
 
-## Python (étape ③)
+## Python
 
 - **▶ Exécuter**, sous chaque simulation (page Reading, page de l'entrée) et dans l'éditeur d'entrée sur
   le code en cours : le serveur lance le code avec le Python du projet (numpy, scipy, pandas,
@@ -178,8 +185,6 @@ activer Obsidian Sync ni Publish.
   figure matplotlib ouverte à la fin est récupérée, pas besoin de `plt.show()`.
 - **Limite de temps** réglable à côté du bouton (30 s par défaut, 300 s au plus), retenue par le
   navigateur. Au-delà, le calcul est arrêté, y compris les processus qu'il aurait lancés.
-- **L'étape ③ se coche toute seule** quand une simulation s'exécute sans erreur, pour les readings de la
-  simulation : ceux des fiches qui la citent ou l'insèrent, et ceux des questions qui lui sont liées.
 - **Briques de code** : des fonctions réutilisables, entrées du corpus de type « Brique de code ». La
   brique `donnees-aleatoires` est le module `briques.donnees_aleatoires` :
   `from briques.donnees_aleatoires import generate_random_data`. Dans l'éditeur, le menu **🧱 Briques**
@@ -242,8 +247,7 @@ tools/vendor_markdown/        copie de markdown-it et KaTeX (npm, maintenance un
 
 - Chaque réponse est enregistrée (choix, juste ou faux, temps, date, série) : plusieurs essais par
   question, statistiques par question, reading, livre et série.
-- L'étape ② d'un reading se coche seule quand toutes ses questions ont été tentées au moins une fois
-  (elle reste décochable à la main).
+- L'étape ② d'un reading vaut 5 quand toutes ses questions ont été tentées au moins une fois.
 - Deux marques par question : « À revoir » et « Formule illisible ». Les séries peuvent viser les
   questions jamais vues, ratées au dernier essai, marquées ou non traitées.
 - **✓ Traitée** : une question déjà exploitée (fiche, corpus). Dans le bilan d'une série : compteur,
@@ -264,7 +268,7 @@ tools/vendor_markdown/        copie de markdown-it et KaTeX (npm, maintenance un
 
 Ce qui est **commun** (fiches, corpus, liens entre questions et corpus, images, boutons de maths) vit dans
 `notes/` et passe par git. Ce qui est **à chacun** (réponses, séries, marques, questions traitées,
-confiance, étapes cochées) vit dans le `localStorage` du navigateur (clé `frm-part1.state.v1`) : vider
+confiance, degrés des étapes) vit dans le `localStorage` du navigateur (clé `frm-part1.state.v1`) : vider
 les données du site l'efface. D'où les boutons de l'en-tête de chaque page :
 
 - **👤 Profil** : prénom et nom, un simple repère écrit dans la sauvegarde et dans le nom du fichier.
