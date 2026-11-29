@@ -63,8 +63,11 @@ Pour passer de l'un à l'autre : 💾 Sauvegarder d'un côté, 📂 Charger de l
     qu'ils citent (imports de code compris), jusqu'à N liens de distance ou toute la chaîne (Max) ;
   - recherche.
 
-  Au survol d'une bulle du graphe ou d'un nom dans les Stats, un aperçu montre le début de l'entrée,
-  avec un bouton pour l'ouvrir. Un clic sur une bulle la sélectionne, un clic à côté la relâche. Le
+  Partout où le site nomme une entrée (liens des textes, listes, pastilles, menus Corpus, graphe,
+  Stats), la survoler montre un aperçu : l'entrée entière, qu'on fait défiler (texte, code,
+  citations dans les deux sens, fiches, questions), avec un bouton pour l'ouvrir. Survoler une
+  entrée dans un aperçu en ouvre un autre par-dessus ; ils restent tant que la souris est dans l'un
+  d'eux (Échap ferme celui du dessus). Un clic sur une bulle la sélectionne, un clic à côté la relâche. Le
   graphe se parcourt comme une carte : glisser le fond pour se déplacer, molette (ou double-clic dans le
   vide) pour zoomer, boutons « Tout voir » et « 1:1 » en haut à droite.
 - **Fiches** (`fiches.html`) : les 62 readings avec leurs étapes, leurs fiches et les entrées du corpus

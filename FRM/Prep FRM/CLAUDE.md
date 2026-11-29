@@ -77,13 +77,16 @@ sont dans `../CLAUDE.md`.
   dans l'ordre des balises : `data/curriculum.js` → `store` → `core` →
   `questions` → `ui` → (`markdown-it`, `katex`, `markdown`) → `save` →
   `profile` → (`quiz-view`, `charts`) → script de la page. `markdown.js`
-  (`FRM.renderMarkdown`, `FRM.renderEntryBox`) n'est chargé que par les pages
-  qui affichent des textes : Reading, Corpus et les deux éditeurs. La page Corpus charge aussi `charts` puis `corpus-stats`
+  (`FRM.renderMarkdown`, `FRM.renderEntryBox`) et `entry-preview.js` sont
+  chargés par les pages qui nomment des entrées : Reading, Corpus, Fiches,
+  Questions, Question et les deux éditeurs. La page Corpus charge aussi `charts` puis `corpus-stats`
   (infobulles, barres et tableau partagés) ; `corpus-graph.js` (graphe des
   entrées, pages Reading et Corpus) dessine en SVG, disposition par forces
-  écrite à la main, par groupes ; `entry-preview.js` (aperçu d'une entrée
-  au survol : graphe, noms des Stats, rendu par `FRM.renderEntryBox`) le
-  précède. `corpus-search.js`
+  écrite à la main, par groupes ; `entry-preview.js` (aperçus d'une entrée
+  au survol, rendus par `FRM.renderEntryBox`) : tout élément portant
+  `data-entry-preview="<id>"` les obtient, bulles du graphe comprises, sans
+  rien brancher.
+  `corpus-search.js`
   (barre de recherche du corpus : filtres, entrées liées, recherche) sert
   au menu Corpus des éditeurs et au choix des entrées d'une série ; script
   classique, pour que la page Questions marche sans serveur.
@@ -364,12 +367,20 @@ sont dans `../CLAUDE.md`.
   `--use-3` : le vert, essayé, échoue au validateur contre l'aqua du type
   Propriété (ΔE 11,9 < 15).
 - **Aperçu d'une entrée au survol** (`entry-preview.js`, choix de Baptiste
-  le 2026-10-07) : bulles du graphe, noms des Stats. Début de l'entrée dans
-  son encadré, initiales des contributeurs et bouton « Ouvrir l'entrée ». Vient
-  après 0,6 s, part 0,15 s après la sortie (le temps de l'atteindre),
-  au-dessus de l'élément sans le couvrir ; un clic le ferme jusqu'à la
-  sortie de l'élément. Hauteur fixe : la position tient quelle que soit
-  la longueur du texte.
+  le 2026-10-07) : bulles du graphe, noms des Stats, puis partout où une
+  entrée est nommée (choix de Baptiste le 2026-11-29). Toute l'entrée dans
+  une zone qui défile : encadré, code, « Cite », « Citée par » (recalculés
+  depuis `cites`), briques, fiches, questions ; initiales des contributeurs
+  et bouton « Ouvrir l'entrée ». Les cartes s'empilent (choix de Baptiste le
+  2026-11-29) : survoler une entrée nommée dans une carte en ouvre une autre
+  par-dessus, et toutes restent tant que la souris est dans une carte. Vient
+  après 0,6 s ; sortie des cartes, tout part après 0,15 s (le temps d'en
+  atteindre une) ; revenir sur l'élément d'origine garde la première ; Échap
+  ferme celle du dessus. Posées sur `body` au-dessus des menus, au-dessus de
+  l'élément sans le couvrir (en dessous s'il y a plus de place). La hauteur
+  de la zone est fixée à l'ouverture : une image chargée en retard ne
+  déplace rien. La molette dans une carte ne fait jamais défiler la page ;
+  hors des cartes, molette, appui, défilement ou frappe les ferment.
 - **En-tête du site qui se cache au défilement** (choix de Baptiste le
   2026-10-07) : collé en haut (`position: sticky`), il glisse hors de
   l'écran quand on descend et revient dès qu'on remonte (`ui.js`,
@@ -487,6 +498,15 @@ contenu change trop pour que git reconnaisse un renommage
 (`corpus/<id>/texte.typ` → `corpus/<id>.md`) : `history.py` relit donc
 aussi les anciens chemins pour garder le créateur d'origine (constaté le
 2026-11-19).
+
+**Un seul en-tête YAML cassé bloquait tout le corpus.** Un titre contenant
+« : » sans guillemets, écrit à la main, faisait répondre 500 à la page de
+chaque entrée : les parcours de tout le corpus (`importers`,
+`brick_sources`, `products`, suppression) s'arrêtaient au premier fichier
+illisible. Ils passent désormais par `_readable`, qui l'écarte et
+l'écrit dans le journal du serveur ; la protection d'une brique importée
+lit alors le texte brut. Après une écriture à la main, ouvrir l'entrée
+(constaté le 2026-11-29).
 
 ## Ce qui n'est pas en place
 

@@ -3,7 +3,7 @@ type: definition
 titre: Expected Value
 readings: [13]
 ---
-The expected value is the **weighted average of the possible outcomes** of a [[random-variable]], where the weights are the probabilities that the outcomes will occur. The mathematical representation of the expected value of random variable X is:
+The expected value is the **weighted average of the possible outcomes** of a [[random-variable]], where the weights are the probabilities that the outcomes will occur. The mathematical representation of the expected value $E(X)$ of a random variable X is:
 
 ![[expected-value.png|500]]
 

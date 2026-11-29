@@ -66,7 +66,7 @@ export function corpusPicker(view, { load, actions, exclude = () => null, keepOp
           return `
 <li class="picker-item${via ? " is-linked" : ""}">
   ${typeTag(entry.type)}
-  <span class="ptitle">${esc(entry.titre)} <span class="entry-id">${esc(entry.id)}</span>${line ? `<span class="preadings">${esc(line)}</span>` : ""}</span>
+  <span class="ptitle"><span data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</span> <span class="entry-id">${esc(entry.id)}</span>${line ? `<span class="preadings">${esc(line)}</span>` : ""}</span>
   ${actions.map((action, i) => `<button type="button" class="tool" data-action="${i}" data-id="${esc(entry.id)}" title="${esc(action.title)}">${esc(typeof action.label === "function" ? action.label(entry) : action.label)}</button>`).join("")}
 </li>`;
         })
@@ -136,7 +136,7 @@ export function corpusPicker(view, { load, actions, exclude = () => null, keepOp
   });
   document.addEventListener("click", (event) => {
     // The path as dispatched: a filter button re-rendered by its own click is no longer in `root`.
-    if (!event.composedPath().includes(root)) close();
+    if (!event.composedPath().includes(root) && !event.target.closest?.(".entry-preview")) close();
   });
   return root;
 }

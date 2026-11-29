@@ -3,7 +3,7 @@ type: formule
 titre: Expected Value (Continuous)
 readings: [13]
 ---
-The [[expected-value]] of a [[continuous-random-variable]] X with density $f$.
+The [[expected-value]] $E(X)$ of a [[continuous-random-variable]] X with [[probability-density-function-pdf|PDF]] $f$.
 
 $$E(X) = \int_{-\infty}^{+\infty} x \, f(x) \, dx$$
 

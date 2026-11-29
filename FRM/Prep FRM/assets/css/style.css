@@ -655,10 +655,11 @@ svg.corpus-graph.is-panning{cursor:grabbing;}
 .ledge.is-import{stroke:var(--muted); stroke-dasharray:4 3;}
 .key-ghost{background:transparent; border:1px dashed var(--muted);}
 .graph-info{min-height:20px; margin-top:8px; color:var(--ink-soft);}
-/* Preview card of a corpus entry (entry-preview.js: graph boxes, names in the stats); fixed height, see there. */
+/* Preview cards of corpus entries (entry-preview.js): the whole entry in a scrolling area. */
 .preview-host{position:relative;}
+/* The page's own card passes over the open menus (z-index 30), under the flash (40). */
+body > .entry-preview{z-index:35;}
 .entry-preview{position:absolute; z-index:20; width:500px; max-width:100%; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:var(--shadow); font-size:14px; font-weight:400; text-align:left;}
-.entry-preview[hidden]{display:none;}
 .entry-preview .ep-head{display:flex; align-items:center; gap:8px; min-width:0; font-size:13.5px;}
 .entry-preview .ep-head strong{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .entry-preview .ep-render{height:190px; overflow:hidden; border-radius:6px; background:#ffffff; -webkit-mask-image:linear-gradient(to bottom, #000 72%, transparent); mask-image:linear-gradient(to bottom, #000 72%, transparent);}
@@ -811,8 +812,8 @@ select.tool{padding:4px 6px;}
 .etype{display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; font-size:11px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:2px 7px; border-radius:6px; color:var(--ink-soft); background:var(--surface-2); border:1px solid var(--line);}
 .etype::before{content:""; width:8px; height:8px; border-radius:2px; background:var(--etype);}
 /* Type and title side by side (lists, chips, menus): the title leads, the type tag recedes */
-:is(.entry-row, .entry-chip, .q-link-chip, .picker-item, .entry-choice, .entry-pick, .links-grid li) .etype{font-size:9.5px; font-weight:600; letter-spacing:0.03em; padding:1px 5px; gap:4px; border-radius:4px;}
-:is(.entry-row, .entry-chip, .q-link-chip, .picker-item, .entry-choice, .entry-pick, .links-grid li) .etype::before{width:6px; height:6px;}
+:is(.entry-row, .entry-chip, .q-link-chip, .picker-item, .entry-choice, .entry-pick, .links-grid li, .ep-links li) .etype{font-size:9.5px; font-weight:600; letter-spacing:0.03em; padding:1px 5px; gap:4px; border-radius:4px;}
+:is(.entry-row, .entry-chip, .q-link-chip, .picker-item, .entry-choice, .entry-pick, .links-grid li, .ep-links li) .etype::before{width:6px; height:6px;}
 /* In lists (one entry per line), a common tag width keeps the titles aligned */
 :is(.entry-row, .picker-item) .etype{min-width:82px;}
 .etype-formule{--etype:var(--etype-formule);}
@@ -1043,5 +1044,9 @@ table.sortable td .initials{margin-right:3px;}
 .entry-section-title{font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--etype); margin-bottom:2px;}
 .entry-vars td{padding:2px 8px 2px 0; vertical-align:top;}
 .preview-md{padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:8px;}
-.entry-preview .ep-md{height:190px; overflow:hidden; font-size:12.5px; -webkit-mask-image:linear-gradient(to bottom, #000 72%, transparent); mask-image:linear-gradient(to bottom, #000 72%, transparent);}
-.entry-preview .ep-md .entry-box{margin:0;}
+.entry-preview .ep-body{overflow:auto; overscroll-behavior:contain; padding-right:4px; font-size:12.5px;}
+.entry-preview .ep-body .entry-box{margin:0;}
+.entry-preview .ep-links{margin-top:10px;}
+.entry-preview .ep-links h4{margin:0 0 4px 0; font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted);}
+.entry-preview .ep-links ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:3px;}
+.entry-preview .ep-links pre{margin:0; font-size:11.5px;}

@@ -185,7 +185,7 @@
     const chosen = (options.entries || []).map(FRM.findEntry).filter(Boolean);
     if (!chosen.length) return `<span class="small muted">Aucune entrée choisie : coche des entrées ci-dessus.</span>`;
     const chip = (entry) =>
-      `<span class="entry-pick">${ui.typeTag(entry.type)} ${esc(entry.titre)}<input type="hidden" name="entries" value="${esc(entry.id)}"><button type="button" class="pick-remove" data-unpick="${esc(entry.id)}" title="Retirer" aria-label="${esc(`Retirer ${entry.titre}`)}">×</button></span>`;
+      `<span class="entry-pick">${ui.typeTag(entry.type)} <span data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</span><input type="hidden" name="entries" value="${esc(entry.id)}"><button type="button" class="pick-remove" data-unpick="${esc(entry.id)}" title="Retirer" aria-label="${esc(`Retirer ${entry.titre}`)}">×</button></span>`;
     return `<span class="small muted">Choisies (${chosen.length}) :</span>${chosen.map(chip).join("")}`;
   }
 
@@ -215,7 +215,7 @@
     const { offered, shown, linked } = entriesBar.results();
     const chosen = new Set(options.entries || []);
     const item = (entry, via = null) => `<label class="choice entry-choice${via ? " is-linked" : ""}"><input type="checkbox" data-entry-pick value="${esc(entry.id)}"${chosen.has(entry.id) ? " checked" : ""}>
-      <span>${ui.typeTag(entry.type)} ${esc(entry.titre)} <span class="muted small">(${ui.plural(entry.questions.length, "question")})</span>${via ? ` <span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span></label>`;
+      <span>${ui.typeTag(entry.type)} <span data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</span> <span class="muted small">(${ui.plural(entry.questions.length, "question")})</span>${via ? ` <span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span></label>`;
     list.innerHTML = [...shown.map((entry) => item(entry)), ...linked.map((l) => item(l.entry, l.via))].join("") || `<div class="small muted">Aucune entrée ne correspond à ces filtres.</div>`;
     root().querySelector("[data-entries-status]").textContent =
       `${shown.length}${linked.length ? ` + ${linked.length} liée${linked.length > 1 ? "s" : ""}` : ""} sur ${ui.plural(offered.length, "entrée")} ayant des questions liées`;

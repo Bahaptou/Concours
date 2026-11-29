@@ -132,7 +132,7 @@
   function entryChips(used) {
     const shown = filters.entryTypes === null && !filters.query.trim() ? used : matchingEntries(used);
     return shown
-      .map(({ entry }) => `<a class="entry-chip" href="${ui.entryHref(entry)}" title="${esc(`${FRM.entryType(entry.type).label} · dans la fiche`)}">${ui.typeTag(entry.type)} ${esc(entry.titre)}</a>`)
+      .map(({ entry }) => `<a class="entry-chip" href="${ui.entryHref(entry)}" data-entry-preview="${esc(entry.id)}">${ui.typeTag(entry.type)} ${esc(entry.titre)}</a>`)
       .join("");
   }
 

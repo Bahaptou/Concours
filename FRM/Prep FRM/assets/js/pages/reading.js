@@ -271,7 +271,7 @@ ${tools}
     const row = (entry, via = null) => `
 <a class="entry-row${via ? " is-linked" : ""}" href="${ui.entryHref(entry)}">
   ${ui.typeTag(entry.type)}
-  <span class="etitle">${esc(entry.titre)} <span class="entry-id">${esc(entry.id)}</span>${via ? `<span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span>
+  <span class="etitle"><span data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</span> <span class="entry-id">${esc(entry.id)}</span>${via ? `<span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span>
   ${originBadges(entry)}
   <span class="eauthors">${ui.contributorBadges(entry.journal)}</span>
 </a>`;
@@ -348,7 +348,7 @@ ${tools}
       .filter((entry) => entry.type === "simulation" && entry.code)
       .map(
         (entry) => `
-<h3><a href="${ui.entryHref(entry)}">${esc(entry.titre)}</a> ${ui.contributorBadges(entry.journal)}</h3>
+<h3><a href="${ui.entryHref(entry)}" data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</a> ${ui.contributorBadges(entry.journal)}</h3>
 ${ui.codeBlock(entry.code)}
 ${FRM.runner.slot(entry)}`
       );

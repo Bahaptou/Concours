@@ -3,7 +3,7 @@ type: formule
 titre: Expected Value (Discrete)
 readings: [13]
 ---
-The [[expected-value]] of a [[discrete-random-variable]] X.
+The [[expected-value]] $E(X)$ of a [[discrete-random-variable]] X, weighted by its [[probability-mass-function-pmf|PMF]] $P(X = x_i)$.
 
 $$E(X) = \sum_{i=1}^{n} x_i \times P(X = x_i)$$
 

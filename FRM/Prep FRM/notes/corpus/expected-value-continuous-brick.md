@@ -1,12 +1,12 @@
 ---
 type: brique
-titre: Compute Expected Value (Continuous)
+titre: Expected Value (Continuous)
 readings: [13]
 ---
 Computes [[expected-value-continuous]].
 
 ```python
-from briques.compute_expected_value_continuous import expected_value_continuous
+from briques.expected_value_continuous_brick import expected_value_continuous
 
 uniform = expected_value_continuous(lambda x: 0.1, 0.0, 10.0)  # 5.0
 ```

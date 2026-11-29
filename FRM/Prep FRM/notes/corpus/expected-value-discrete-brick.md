@@ -1,12 +1,12 @@
 ---
 type: brique
-titre: Compute Expected Value (Discrete)
+titre: Expected Value (Discrete)
 readings: [13]
 ---
 Computes [[expected-value-discrete]].
 
 ```python
-from briques.compute_expected_value_discrete import expected_value_discrete
+from briques.expected_value_discrete_brick import expected_value_discrete
 
 die = expected_value_discrete([1, 2, 3, 4, 5, 6], [1/6] * 6)  # 3.5
 ```
