@@ -14,30 +14,30 @@ sont dans `../CLAUDE.md`.
 
 - **Programme** extrait des PDFs : livres, readings, résumés du study guide,
   learning objectives, chacun avec un lien vers sa page dans le PDF.
-- **Suivi** : 4 étapes par reading (LOs lus, questions faites, simulation
-  Python, fiche de présentation), note de confiance 0–4 par learning
-  objective, profil (prénom, nom).
+- **Suivi** : 5 étapes par reading (cours SchweserNotes lu, questions faites,
+  corpus fait, questions associées au corpus, fiche de présentation), chacune
+  avec un degré de 1 à 5 ; note de confiance 0–4 par learning objective,
+  profil (prénom, nom).
 - **Questions** : les 1 293 QCM AnalystPrep, en entraînement (correction
   immédiate) ou en examen (correction à la fin, compte à rebours), examen
   blanc réparti 20/20/30/30, historique des séries consultable. Périmètre :
-  tout, un livre, un reading, des readings cochés un à un, ou des entrées du corpus. L'étape 2
-  se coche seule quand toutes les questions d'un reading ont été tentées.
+  tout, un livre, un reading, des readings cochés un à un, ou des entrées du corpus.
   Une question peut être « traitée » (exploitée dans les fiches) : état à
   part des marques, avec son reading pour compter sans charger les questions.
 - **Dashboard** : avancement, confiance et réussite, filtrables par livre.
 - **Sauvegarde** : tout l'état en un fichier JSON, exporté dans `save/` et
   rechargeable.
-- **Fiches (étape 4)** : une fiche Markdown par reading, commune à tous,
+- **Fiches (étape 5)** : une fiche Markdown par reading, commune à tous,
   écrite dans `editeur.html` (CodeMirror 6, aperçu en direct, barre
   « Mode maths » en LaTeX, menus « 📚 Corpus » et « 🖼 Images ») ou dans
   Obsidian, affichée sur la page Reading (rendu markdown-it + KaTeX dans le
   navigateur).
 - **Portail des fiches** (`fiches.html`, onglet « Fiches ») : les 62
   readings avec étapes, fiches et entrées utilisées ; filtres livre,
-  contributeur et type (choix multiples), état de la fiche (dont « écrite
-  mais ④ non cochée » et « ④ cochée sans fiche »), recherche de chapitre (un nombre = ce
-  chapitre dans chaque livre) et d'entrée ; pastilles ①–④ pour trier
-  par étape (cochés d'abord, non cochés d'abord, ordre officiel). Lien
+  contributeur et type (choix multiples), état de la fiche (dont « écrite,
+  ⑤ sous 5 » et « ⑤ notée sans fiche »), recherche de chapitre (un nombre = ce
+  chapitre dans chaque livre) et d'entrée ; pastilles ①–⑤ pour trier
+  par degré d'étape (plus avancés d'abord, moins avancés, ordre officiel). Lien
   vers `reading.html?id=N#notes-card`.
 - **Corpus** (`corpus.html`, `entree.html`) : formules, définitions,
   propriétés, théorèmes, produits financiers, simulations et briques de code écrits par nous. Identifiant
@@ -63,10 +63,9 @@ sont dans `../CLAUDE.md`.
   coffre Obsidian ; fiches et entrées y sont des `.md` qu'Obsidian lit et
   modifie (liens, graphe, rétroliens), le site gardant ses éditeurs, les
   QCM, le suivi et l'exécution Python.
-- **Python (étape 3)** : ▶ Exécuter via le serveur (`/api/run`), sortie,
+- **Python** : ▶ Exécuter via le serveur (`/api/run`), sortie,
   erreur et ligne, figures matplotlib ; limite de temps réglable (30 s,
-  300 s max) ; étape ③ cochée après une exécution réussie, pour les
-  readings de la simulation. Une brique est un module :
+  300 s max) ; une exécution ne change aucune étape. Une brique est un module :
   `from briques.donnees_aleatoires import …`.
 
 ## Architecture
@@ -75,15 +74,19 @@ sont dans `../CLAUDE.md`.
   `reading`, `corpus`, `fiches`),
   rendues par des scripts classiques qui remplissent un objet global `FRM`,
   dans l'ordre des balises : `data/curriculum.js` → `store` → `core` →
+  `notes/corpus/index.js` (sur toutes les pages : l'étape ④ en dépend) →
   `questions` → `ui` → (`markdown-it`, `katex`, `markdown`) → `save` →
   `profile` → (`quiz-view`, `charts`) → script de la page. `markdown.js`
-  (`FRM.renderMarkdown`, `FRM.renderEntryBox`) n'est chargé que par les pages
-  qui affichent des textes : Reading, Corpus et les deux éditeurs. La page Corpus charge aussi `charts` puis `corpus-stats`
+  (`FRM.renderMarkdown`, `FRM.renderEntryBox`) et `entry-preview.js` sont
+  chargés par les pages qui nomment des entrées : Reading, Corpus, Fiches,
+  Questions, Question et les deux éditeurs. La page Corpus charge aussi `charts` puis `corpus-stats`
   (infobulles, barres et tableau partagés) ; `corpus-graph.js` (graphe des
   entrées, pages Reading et Corpus) dessine en SVG, disposition par forces
-  écrite à la main, par groupes ; `entry-preview.js` (aperçu d'une entrée
-  au survol : graphe, noms des Stats, rendu par `FRM.renderEntryBox`) le
-  précède. `corpus-search.js`
+  écrite à la main, par groupes ; `entry-preview.js` (aperçus d'une entrée
+  au survol, rendus par `FRM.renderEntryBox`) : tout élément portant
+  `data-entry-preview="<id>"` les obtient, bulles du graphe comprises, sans
+  rien brancher.
+  `corpus-search.js`
   (barre de recherche du corpus : filtres, entrées liées, recherche) sert
   au menu Corpus des éditeurs et au choix des entrées d'une série ; script
   classique, pour que la page Questions marche sans serveur.
@@ -94,6 +97,10 @@ sont dans `../CLAUDE.md`.
   (`tools/extract_curriculum.py`), `data/questions/rN.js`
   (`tools/extract_questions.py`), `save/exemple-demo.json`
   (`tools/make_demo_save.py`, données fictives).
+  Les questions sont mises en page depuis la position des mots dans le PDF
+  (PyMuPDF, dépendance de dev), pas par pdftotext : barres de fraction et
+  traits de tableau redessinés en `─`, fraction simple en ligne (`1/3`)
+  (2026-11-23).
 - **État utilisateur** dans `localStorage` : `frm-part1.state.v1` (tout ce
   qui est sauvegardé, format décrit en tête de `store.js`),
   `frm-part1.session.v1` (série en cours, hors sauvegarde),
@@ -199,8 +206,12 @@ sont dans `../CLAUDE.md`.
 - **Profil = simple repère**, pas de comptes. Pour regarder la sauvegarde
   de quelqu'un d'autre : fenêtre de navigation privée.
 - **Sauvegarde restée en version 1** malgré les champs ajoutés (profil,
-  réponses, marques, séries, questions traitées) : les champs absents sont tolérés au
+  réponses, marques, séries, questions traitées, questions d'un examen) : les champs absents sont tolérés au
   chargement, un fichier sans profil garde le profil courant.
+- **Un examen garde toutes ses questions** (demande de Baptiste le
+  2026-11-23) : `sessions[].questions` (`[{q, reading}]`, dans l'ordre, sans
+  réponse comprises). « Revoir » les remet à leur place et « Refaire les
+  erreurs » les reprend. Les séries plus anciennes n'ont que leurs réponses.
 - **Jamais publié en ligne** (droits AnalystPrep), à l'exception du dépôt
   GitHub privé (décision de Baptiste le 2026-10-02, « pour l'instant »).
 - **Projet uv indépendant** (`prep-frm`), convention fixée le 2026-10-01,
@@ -255,7 +266,7 @@ sont dans `../CLAUDE.md`.
   seules ; la saisie à la main a été ajoutée le 2026-11-19, le corpus devant
   compter beaucoup d'entrées à rattacher. Les trois origines restent
   distinctes (`directReadings`, `noteReadings`, `questionReadings`) ;
-  `readings` est leur union, celle que coche l'étape ③ et que compte
+  `readings` est leur union, celle que compte
   « Non rattachées ». Une citation par une autre entrée ne rattache pas.
   Les 32 entrées déjà rattachées par une fiche ou une question ont reçu leurs
   readings à la main le 2026-11-19 (migration ponctuelle).
@@ -356,12 +367,20 @@ sont dans `../CLAUDE.md`.
   `--use-3` : le vert, essayé, échoue au validateur contre l'aqua du type
   Propriété (ΔE 11,9 < 15).
 - **Aperçu d'une entrée au survol** (`entry-preview.js`, choix de Baptiste
-  le 2026-10-07) : bulles du graphe, noms des Stats. Début de l'entrée dans
-  son encadré, initiales des contributeurs et bouton « Ouvrir l'entrée ». Vient
-  après 0,6 s, part 0,15 s après la sortie (le temps de l'atteindre),
-  au-dessus de l'élément sans le couvrir ; un clic le ferme jusqu'à la
-  sortie de l'élément. Hauteur fixe : la position tient quelle que soit
-  la longueur du texte.
+  le 2026-10-07) : bulles du graphe, noms des Stats, puis partout où une
+  entrée est nommée (choix de Baptiste le 2026-11-29). Toute l'entrée dans
+  une zone qui défile : encadré, code, « Cite », « Citée par » (recalculés
+  depuis `cites`), briques, fiches, questions ; initiales des contributeurs
+  et bouton « Ouvrir l'entrée ». Les cartes s'empilent (choix de Baptiste le
+  2026-11-29) : survoler une entrée nommée dans une carte en ouvre une autre
+  par-dessus, et toutes restent tant que la souris est dans une carte. Vient
+  après 0,6 s ; sortie des cartes, tout part après 0,15 s (le temps d'en
+  atteindre une) ; revenir sur l'élément d'origine garde la première ; Échap
+  ferme celle du dessus. Posées sur `body` au-dessus des menus, au-dessus de
+  l'élément sans le couvrir (en dessous s'il y a plus de place). La hauteur
+  de la zone est fixée à l'ouverture : une image chargée en retard ne
+  déplace rien. La molette dans une carte ne fait jamais défiler la page ;
+  hors des cartes, molette, appui, défilement ou frappe les ferment.
 - **En-tête du site qui se cache au défilement** (choix de Baptiste le
   2026-10-07) : collé en haut (`position: sticky`), il glisse hors de
   l'écran quand on descend et revient dès qu'on remonte (`ui.js`,
@@ -373,6 +392,13 @@ sont dans `../CLAUDE.md`.
   select}`), sans notion d'auteur, tout le monde ajoute et retire. Les
   boutons de base restent dans `toolbar.js` ; `Var` et `Cov` y insèrent
   `\operatorname{…}`.
+- **Cinq étapes à degrés** (choix de Baptiste le 2026-11-29) : la simulation
+  fait partie du corpus. ①, ③, ⑤ se notent à la main et sont seules
+  sauvegardées (`progress`) ; ② (questions tentées, profil) et ④ (questions
+  liées à une entrée, commun) se calculent (`FRM.stepState`). 5 seulement si
+  tout y est. Anciennes coches : « objectives » devient ① à 5, « sheet » ⑤ à 5,
+  « questions » et « simulation » sont ignorées. Couleurs : rampe orange
+  `--step-1` à `--step-5`, validée avec `--ordinal`.
 
 ## Pièges rencontrés
 
@@ -480,6 +506,15 @@ contenu change trop pour que git reconnaisse un renommage
 aussi les anciens chemins pour garder le créateur d'origine (constaté le
 2026-11-19).
 
+**Un seul en-tête YAML cassé bloquait tout le corpus.** Un titre contenant
+« : » sans guillemets, écrit à la main, faisait répondre 500 à la page de
+chaque entrée : les parcours de tout le corpus (`importers`,
+`brick_sources`, `products`, suppression) s'arrêtaient au premier fichier
+illisible. Ils passent désormais par `_readable`, qui l'écarte et
+l'écrit dans le journal du serveur ; la protection d'une brique importée
+lit alors le texte brut. Après une écriture à la main, ouvrir l'entrée
+(constaté le 2026-11-29).
+
 ## Ce qui n'est pas en place
 
 - **Bac à sable.** Le code exécuté peut lire les fichiers et accéder au
@@ -499,8 +534,8 @@ aussi les anciens chemins pour garder le créateur d'origine (constaté le
   piloté par le protocole DevTools, scripts hors dépôt).
 - **Autocomplétion LaTeX** (`sig` → `\sigma`). Pas faite : la barre
   « Mode maths » couvre le besoin pour l'instant.
-- **Questions sans réponse en examen.** Non enregistrées : elles comptent
-  dans le score de la série mais n'apparaissent pas quand on la revoit.
+- **Exposants des questions.** Un exposant reste sur la ligne du dessus
+  (le « 3 » de (7/10)³) ; les tableaux bordés ont un trait entre chaque ligne.
 - **PDF imprimable des fiches.** Perdu avec Typst le 2026-11-19 ; Obsidian
   sait exporter une note en PDF.
 - **Rendu identique à Obsidian.** Le site reconnaît `[[ ]]`, `![[ ]]`, les

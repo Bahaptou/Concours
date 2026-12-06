@@ -110,7 +110,7 @@
 
   const linkChips = (questionId) =>
     linkedEntries(questionId)
-      .map((entry) => `<a class="q-link-chip" href="${ui.entryHref(entry)}" title="Entrée du corpus liée à cette question">${ui.typeTag(entry.type)} ${esc(entry.titre)}</a>`)
+      .map((entry) => `<a class="q-link-chip" href="${ui.entryHref(entry)}" data-entry-preview="${esc(entry.id)}">${ui.typeTag(entry.type)} ${esc(entry.titre)}</a>`)
       .join("");
 
   function refreshLinkChips(questionId) {
@@ -132,6 +132,7 @@
         const entries = (await api.listCorpus()).data.entries;
         FRM.registerCorpus(Object.fromEntries(entries.map((entry) => [entry.id, entry])));
         refreshLinkChips(questionId);
+        ui.refresh(); // step ④ and the progress follow the links
         return entries;
       },
       actions: [

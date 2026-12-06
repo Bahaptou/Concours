@@ -143,7 +143,7 @@
     const row = `
 <a class="entry-row${via ? " is-linked" : ""}" href="${ui.entryHref(entry)}">
   ${ui.typeTag(entry.type)}
-  <span class="etitle">${esc(entry.titre)} <span class="entry-id">${esc(entry.id)}</span>${via ? `<span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span>
+  <span class="etitle"><span data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</span> <span class="entry-id">${esc(entry.id)}</span>${via ? `<span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span>
   ${refs ? `<span class="ereadings">${esc(refs)}</span>` : ""}
   <span class="eauthors">${badgesOf(entry)}</span>
 </a>`;
@@ -368,7 +368,7 @@
   function entryLinks(ids) {
     const items = ids.map((id) => {
       const other = FRM.findEntry(id);
-      return other ? `<li>${ui.typeTag(other.type)} <a href="${ui.entryHref(other)}">${esc(other.titre)}</a></li>` : `<li class="muted">${esc(id)} (inconnue)</li>`;
+      return other ? `<li>${ui.typeTag(other.type)} <a href="${ui.entryHref(other)}" data-entry-preview="${esc(other.id)}">${esc(other.titre)}</a></li>` : `<li class="muted">${esc(id)} (inconnue)</li>`;
     });
     return items.length ? `<ul>${items.join("")}</ul>` : `<p class="small muted">Aucune.</p>`;
   }

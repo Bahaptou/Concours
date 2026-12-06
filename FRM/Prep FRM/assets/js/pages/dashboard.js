@@ -111,10 +111,10 @@
       `<div class="stat"><div class="num">${value}</div><div class="lbl">${label}</div><div class="sub">${sub}</div></div>`;
     return `
 <div class="stat-row kpis">
-  ${tile(ui.percent(FRM.weighted(books, FRM.completion)), "Avancement", `${comp.done} / ${comp.total} étapes · ${weightNote}`)}
+  ${tile(ui.percent(FRM.weighted(books, FRM.completion)), "Avancement", `${comp.done} / ${comp.total} étapes terminées · ${weightNote}`)}
   ${tile(ui.percent(FRM.weighted(books, FRM.confidenceOf)), "Confiance", `non noté = 0 · ${weightNote}`)}
   ${tile(meanText(conf), "Note moyenne", `sur ${conf.rated} / ${conf.total} LOs notés`)}
-  ${tile(`${comp.finished} / ${comp.count}`, "Readings terminés", "4 étapes cochées")}
+  ${tile(`${comp.finished} / ${comp.count}`, "Readings terminés", `${FRM.STEPS.length} étapes à ${FRM.MAX_DEGREE} / ${FRM.MAX_DEGREE}`)}
   ${tile(`${ui.number(quiz.seen)} / ${ui.number(quiz.total)}`, "Questions vues", `${ui.number(quiz.unseen)} jamais vues`)}
   ${tile(rateText(quiz.lastRate), "Réussite", `dernier essai · 1er essai ${rateText(quiz.firstRate)}`)}
   ${tile(ui.number(quiz.mastered), "Maîtrisées", "2 bonnes réponses de suite")}
@@ -153,7 +153,7 @@
       id: "radar",
       title: "Toile : confiance, avancement, réussite",
       subtitle:
-        "Confiance = somme des notes / 4 par LO. Avancement = étapes cochées. Réussite = questions justes au dernier essai. " +
+        "Confiance = somme des notes / 4 par LO. Avancement = somme des degrés des étapes / 5 par étape. Réussite = questions justes au dernier essai. " +
         "Un LO non noté ou une question jamais vue compte 0.",
       chart: () =>
         charts.legend(
@@ -201,11 +201,10 @@
   function mapCard() {
     const groups = selectedBooks().map((b) => ({
       title: `Livre ${b.id} · ${b.title}`,
-      rows: b.readings.map((r) => ({ reading: r, steps: FRM.STEPS.map((s) => store.progress.isDone(r.id, s.id)), conf: FRM.confidenceOf([r]) })),
+      rows: b.readings.map((r) => ({ reading: r, steps: FRM.STEPS.map((s) => FRM.stepState(r, s).degree), conf: FRM.confidenceOf([r]) })),
     }));
     const legendItems = [
-      { label: "Étape faite", className: "done", shape: "rect" },
-      { label: "À faire", className: "todo", shape: "rect" },
+      ...charts.degreeLegendItems(),
       ...charts.scoreLegendItems().map((item) => ({ ...item, label: item.key === "score-none" ? "C : non noté" : `C ${item.label}` })),
     ];
     return chartCard({
@@ -218,7 +217,7 @@
           [...NAME_COLUMNS, ...FRM.STEPS.map((s) => ({ label: String(s.n), num: true })), { label: "Confiance moyenne", num: true }],
           groups.flatMap((g) => g.rows).map((row) => [
             ...nameCells(row.reading.tag, row.reading.title, ui.readingHref(row.reading)),
-            ...row.steps.map((done) => (done ? "✓" : "–")),
+            ...row.steps.map((degree) => (degree ? `${degree} / ${FRM.MAX_DEGREE}` : "–")),
             meanText(row.conf),
           ])
         ),

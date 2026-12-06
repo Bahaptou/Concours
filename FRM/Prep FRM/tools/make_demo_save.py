@@ -20,16 +20,17 @@ CURRICULUM = PREP_DIR / "data" / "curriculum.js"
 QUESTIONS_DIR = PREP_DIR / "data" / "questions"
 OUTPUT = PREP_DIR / "save" / "exemple-demo.json"
 
-STEPS = ["objectives", "questions", "simulation", "sheet"]
+MANUAL_STEPS = ["course", "corpus", "sheet"]  # ② and ④ are computed by the site
 LETTERS = "ABCD"
 
-# Par livre : nombre de readings ayant atteint chaque étape (None = tous), notes de
-# confiance tirées au sort, part de LOs non notés, réussite au 1er essai, temps par question (s).
+# Par livre : nombre de readings ayant terminé chaque étape (None = tous ; les quatre suivants
+# sont à 4, 3, 2, 1), notes de confiance tirées au sort, part de LOs non notés, réussite au 1er
+# essai, temps par question (s).
 PROFILES = {
-    1: {"steps": [None, None, 7, 5], "scores": [2, 3, 3, 4, 4], "unrated": 0.0, "success": 0.78, "seconds": (60, 150)},
-    2: {"steps": [10, 8, 5, 3], "scores": [1, 2, 2, 3, 3, 4], "unrated": 0.15, "success": 0.62, "seconds": (90, 240)},
-    3: {"steps": [6, 4, 1, 0], "scores": [0, 1, 1, 2, 2, 3], "unrated": 0.3, "success": 0.55, "seconds": (70, 180)},
-    4: {"steps": [3, 1, 0, 0], "scores": [0, 0, 1, 1, 2], "unrated": 0.4, "success": 0.45, "seconds": (100, 260)},
+    1: {"steps": {"course": None, "questions": None, "corpus": 7, "sheet": 5}, "scores": [2, 3, 3, 4, 4], "unrated": 0.0, "success": 0.78, "seconds": (60, 150)},
+    2: {"steps": {"course": 10, "questions": 8, "corpus": 5, "sheet": 3}, "scores": [1, 2, 2, 3, 3, 4], "unrated": 0.15, "success": 0.62, "seconds": (90, 240)},
+    3: {"steps": {"course": 6, "questions": 4, "corpus": 1, "sheet": 0}, "scores": [0, 1, 1, 2, 2, 3], "unrated": 0.3, "success": 0.55, "seconds": (70, 180)},
+    4: {"steps": {"course": 3, "questions": 1, "corpus": 0, "sheet": 0}, "scores": [0, 0, 1, 1, 2], "unrated": 0.4, "success": 0.45, "seconds": (100, 260)},
 }
 START = datetime(2026, 9, 2, 18, 0, tzinfo=timezone.utc)
 
@@ -87,10 +88,17 @@ def main() -> None:
         profile = PROFILES[book["id"]]
         for rank, reading in enumerate(book["readings"]):
             key = str(reading["id"])
-            done = {step: True for step, reached in zip(STEPS, profile["steps"]) if reached is None or rank < reached}
+            reached = profile["steps"]
+            degrees = {step: 5 if reached[step] is None or rank < reached[step] else max(0, 4 - (rank - reached[step]))
+                       for step in MANUAL_STEPS}
+            if reached["sheet"] == 0:
+                degrees["sheet"] = 0
+            if reached["corpus"] == 0:
+                degrees["corpus"] = 0
+            done = {step: degree for step, degree in degrees.items() if degree}
             if done:
                 progress[key] = done
-            if "objectives" not in done:
+            if degrees["course"] < 5:
                 continue
             scores = {str(i): rng.choice(profile["scores"]) for i in range(len(reading["objectives"]["items"]))
                       if rng.random() >= profile["unrated"]}
@@ -99,8 +107,8 @@ def main() -> None:
 
             questions = [(q, reading["id"]) for q in question_ids(reading["id"])]
             label = f"{reading['tag']} · {reading['title']}"
-            if "questions" in done:
-                # Toutes les questions une fois (l'étape ② est alors cochée), puis reprise des erreurs.
+            if reached["questions"] is None or rank < reached["questions"]:
+                # Toutes les questions une fois (l'étape ② est alors à 5), puis reprise des erreurs.
                 run_session(label, "training", questions, profile["success"], profile["seconds"])
                 wrong_ids = {a["q"] for a in attempts[-len(questions):] if not a["correct"]}
                 wrong = [(q, r) for q, r in questions if q["id"] in wrong_ids]

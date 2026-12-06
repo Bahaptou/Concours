@@ -25,12 +25,17 @@ notes citing or inserting it, and those of the questions linked to it. Only the 
 Citations by other entries do not count, or everything would end up attached to everything.
 
 Back-links come from a regex over the sources: best effort, for display, never a safety check.
+
+A file that cannot be read (broken YAML header written by hand, not UTF-8) only fails the requests
+about that entry: whatever goes through the whole corpus leaves it out and logs it.
 """
 from __future__ import annotations
 
 import json
+import logging
 import re
 import threading
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,6 +44,8 @@ from backend.files import remove, write_atomic
 from backend.frontmatter import Document, Sections, join_sections, parse_sections
 from backend.history import HistoryService, Snapshot
 from backend.notes import NotesService, NoteTarget
+
+logger = logging.getLogger(__name__)
 
 ENTRY_TYPES = ("formule", "definition", "propriete", "theoreme", "produit", "simulation", "brique")
 BRICK = "brique"
@@ -198,6 +205,24 @@ class CorpusService:
             raise StorageError(str(path), f"en-tête YAML illisible : {error}") from error
         return document
 
+    def _readable(self) -> Iterator[tuple[str, Document]]:
+        """(id, document) of every entry that can be read: one broken file must not block the others."""
+        for entry_id in self.ids():
+            try:
+                document = self._load(entry_id)
+            except (StorageError, UnknownEntryError) as error:  # unknown: removed since ids()
+                logger.warning("entry %s left out: %s", entry_id, error)
+                continue
+            yield entry_id, document
+
+    def _raw(self, entry_id: str) -> str:
+        """The file as text, whatever its header or encoding; "" when it cannot be opened."""
+        try:
+            return self.path(entry_id).read_text(encoding="utf-8", errors="replace")
+        except OSError as error:
+            logger.warning("entry %s left out: %s", entry_id, error)
+            return ""
+
     def _save(self, entry_id: str, document: Document) -> None:
         try:
             write_atomic(self.path(entry_id), document.dump())
@@ -279,12 +304,7 @@ class CorpusService:
 
     def list(self) -> list[Entry]:
         usage, snapshot = self._usage(), self.history.snapshot()
-        entries = []
-        for entry_id in self.ids():
-            try:
-                entries.append(self._entry(entry_id, self._load(entry_id), usage, snapshot))
-            except StorageError:
-                continue  # one broken file must not hide the corpus
+        entries = [self._entry(entry_id, document, usage, snapshot) for entry_id, document in self._readable()]
         return sorted(entries, key=lambda e: e.meta.titre.lower())
 
     def load_texts(self, entry_id: str) -> EntryTexts:
@@ -302,8 +322,7 @@ class CorpusService:
     def products(self) -> dict[str, dict]:
         """{product id: {variable name: note}} of every financial product, for the code."""
         found = {}
-        for entry_id in self.ids():
-            document = self._load(entry_id)
+        for entry_id, document in self._readable():
             if self._meta(entry_id, document).type in VARIABLE_TYPES:
                 found[entry_id] = {v["nom"]: v["note"] for v in self._variables(document, VARIABLE_TYPES[0])}
         return found
@@ -311,8 +330,7 @@ class CorpusService:
     def brick_sources(self) -> list[BrickSource]:
         """Code of every brick, for a run: each brick has one shared code."""
         bricks = []
-        for entry_id in self.ids():
-            document = self._load(entry_id)
+        for entry_id, document in self._readable():
             if self._meta(entry_id, document).type != BRICK:
                 continue
             code = self._sections(document, BRICK).code
@@ -321,13 +339,17 @@ class CorpusService:
         return bricks
 
     def importers(self, entry_id: str) -> list[str]:
-        """Entries whose code imports this brick."""
+        """Entries whose code imports this brick. An unreadable file is searched as raw text: this
+        guards the deletion of a brick, so its imports still count."""
         found = []
         for other in self.ids():
             if other == entry_id:
                 continue
-            document = self._load(other)
-            code = self._sections(document, self._meta(other, document).type).code or ""
+            try:
+                document = self._load(other)
+                code = self._sections(document, self._meta(other, document).type).code or ""
+            except (StorageError, UnknownEntryError):
+                code = self._raw(other)
             if entry_id in brick_imports(code):
                 found.append(other)
         return found
@@ -336,7 +358,7 @@ class CorpusService:
         entries = [
             other
             for other in self.ids()
-            if other != entry_id and entry_id in {eid for _, eid in citations(self.path(other).read_text(encoding="utf-8"))}
+            if other != entry_id and entry_id in {eid for _, eid in citations(self._raw(other))}
         ]
         notes = [target for target, source in self.notes.sources() if entry_id in {eid for _, eid in citations(source)}]
         return Dependents(tuple(entries), tuple(notes))
@@ -466,10 +488,9 @@ class CorpusService:
                 self.notes.save(target, new_source)
                 rewritten.append(target.label)
         with self._writes:
-            for other in self.ids():
+            for other, other_document in self._readable():  # a broken file is never rewritten
                 if other == entry_id:
                     continue
-                other_document = self._load(other)
                 new_body, count = strip_references(other_document.body, entry_id, meta.titre)
                 if count:
                     other_document.body = new_body

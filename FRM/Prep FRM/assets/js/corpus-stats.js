@@ -408,7 +408,6 @@ ${bars(
 
   function render(container, entries) {
     charts.resetTips();
-    FRM.entryPreview.watch(container); // preview card on the entry names (once per container)
     lastEntries = entries;
     if (!entries.length) {
       container.innerHTML = `<div class="placeholder">Aucune entrée ne correspond à ces filtres.</div>`;

@@ -7,15 +7,19 @@
   "use strict";
 
   const curriculum = FRM.curriculum;
-  const { progress, confidence, MAX_SCORE } = FRM.store;
+  const { progress, confidence, MAX_SCORE, MAX_DEGREE } = FRM.store;
 
   // ------------------------------------------------------------------ méthode (pas un contenu des PDFs)
 
+  // Five steps per reading, each with a degree from 0 (not started) to 5 (done), choice of
+  // Baptiste on 2026-11-29. `computed` steps are not rated by hand: their degree follows the
+  // share of the reading's questions counted in `unit` (see stepState).
   const STEPS = [
-    { id: "objectives", n: 1, label: "Learning objectives lus", hint: "Savoir ce que GARP attend : ce qu'on doit être capable de faire." },
-    { id: "questions", n: 2, label: "Questions AnalystPrep faites", hint: "Prédire la réponse avant de lire le corrigé." },
-    { id: "simulation", n: 3, label: "Simulation Python", hint: "Reproduire le concept en code, court et copiable." },
-    { id: "sheet", n: 4, label: "Fiche de présentation", hint: "De quoi présenter le reading : formule et intuition." },
+    { id: "course", n: 1, label: "Cours SchweserNotes lu", hint: "Lire le chapitre des SchweserNotes." },
+    { id: "questions", n: 2, label: "Questions AnalystPrep faites", hint: "Prédire la réponse avant de lire le corrigé.", computed: true, unit: "questions faites" },
+    { id: "corpus", n: 3, label: "Corpus fait", hint: "Définitions, formules, simulations et briques de code du reading écrites dans le corpus." },
+    { id: "links", n: 4, label: "Questions associées au corpus", hint: "Relier chaque question aux entrées du corpus qu'elle fait travailler.", computed: true, unit: "questions liées" },
+    { id: "sheet", n: 5, label: "Fiche de présentation", hint: "De quoi présenter le reading : formule et intuition." },
   ];
 
   // Note de confiance sur 4 attribuée à chaque learning objective.
@@ -51,19 +55,38 @@
 
   // ------------------------------------------------------------------ indicateurs
 
-  /** Étapes cochées sur une liste de readings. */
+  /** 0 with nothing, 5 with everything, 1 to 4 in between (a quarter each). */
+  function degreeOf(count, total) {
+    if (count <= 0 || total <= 0) return 0;
+    if (count >= total) return MAX_DEGREE;
+    return 1 + Math.floor(((MAX_DEGREE - 1) * count) / total);
+  }
+
+  /** { degree } of a step of a reading; with { count, total } for a computed step: the questions
+   *  tried (this profile's answers) or linked to at least one corpus entry (shared). */
+  function stepState(reading, step) {
+    if (!step.computed) return { degree: progress.degree(reading.id, step.id) };
+    const total = reading.questions.count;
+    const found = step.id === "questions" ? FRM.questions.statsOf([reading]).seen : linkedQuestionCount(reading.id);
+    const count = Math.min(found, total);
+    return { degree: degreeOf(count, total), count, total };
+  }
+
+  /** Avancement d'une liste de readings : done / total comptent les étapes à 5, ratio la somme
+   *  des degrés ; finished, les readings dont les cinq étapes sont à 5. */
   function completion(list) {
     let done = 0;
     let finished = 0;
-    let questionsDone = 0;
+    let points = 0;
     for (const reading of list) {
-      const n = STEPS.filter((s) => progress.isDone(reading.id, s.id)).length;
-      done += n;
-      if (n === STEPS.length) finished += 1;
-      if (progress.isDone(reading.id, "questions")) questionsDone += reading.questions.count;
+      const degrees = STEPS.map((step) => stepState(reading, step).degree);
+      const complete = degrees.filter((degree) => degree === MAX_DEGREE).length;
+      points += degrees.reduce((sum, degree) => sum + degree, 0);
+      done += complete;
+      if (complete === STEPS.length) finished += 1;
     }
     const total = list.length * STEPS.length;
-    return { done, total, finished, count: list.length, questionsDone, ratio: total ? done / total : 0 };
+    return { done, total, finished, count: list.length, ratio: total ? points / (total * MAX_DEGREE) : 0 };
   }
 
   /** Notes de confiance sur une liste de readings.
@@ -111,11 +134,13 @@
     };
   }
 
-  /** Première étape non cochée, dans l'ordre officiel. */
+  /** Première étape qui n'est pas à 5, dans l'ordre officiel. */
   function nextStep() {
     for (const reading of readings) {
-      const step = STEPS.find((s) => !progress.isDone(reading.id, s.id));
-      if (step) return { reading, step, book: bookOfReading.get(reading.id) };
+      for (const step of STEPS) {
+        const { degree } = stepState(reading, step);
+        if (degree < MAX_DEGREE) return { reading, step, degree, book: bookOfReading.get(reading.id) };
+      }
     }
     return null;
   }
@@ -134,6 +159,21 @@
   ];
 
   let corpus = {};
+  let linkedByReading = null; // cache of linkedQuestionCount, dropped when the corpus changes
+
+  /** Questions of a reading linked to at least one corpus entry. */
+  function linkedQuestionCount(readingId) {
+    if (!linkedByReading) {
+      linkedByReading = new Map();
+      for (const entry of Object.values(corpus)) {
+        for (const q of entry.questions || []) {
+          if (!linkedByReading.has(q.reading)) linkedByReading.set(q.reading, new Set());
+          linkedByReading.get(q.reading).add(String(q.id));
+        }
+      }
+    }
+    return linkedByReading.get(Number(readingId))?.size || 0;
+  }
 
   let notes = {};
 
@@ -311,6 +351,8 @@
 
   Object.assign(FRM, {
     STEPS,
+    MAX_DEGREE,
+    stepState,
     SCORE_LEVELS,
     books,
     readings,
@@ -335,10 +377,16 @@
     ENTRY_TYPES,
     entryType: (id) => ENTRY_TYPES.find((type) => type.id === id),
     // notes/corpus/index.js, written by the server: every entry with its texts, git history and back-links.
-    registerCorpus: (manifest) => (corpus = manifest || {}),
+    registerCorpus(manifest) {
+      corpus = manifest || {};
+      linkedByReading = null;
+    },
     // Entries as the API sends them after a change: merged over the manifest's, which keeps what the
     // API leaves out (citedBy).
-    mergeCorpusEntries: (entries) => entries.forEach((entry) => (corpus[entry.id] = { ...corpus[entry.id], ...entry })),
+    mergeCorpusEntries(entries) {
+      entries.forEach((entry) => (corpus[entry.id] = { ...corpus[entry.id], ...entry }));
+      linkedByReading = null;
+    },
     corpusEntries: () => Object.values(corpus).sort((a, b) => a.titre.localeCompare(b.titre, "fr")),
     findEntry: (id) => corpus[id],
     corpusOf: (readingId) => FRM.corpusEntries().filter((entry) => entry.readings.includes(Number(readingId))),

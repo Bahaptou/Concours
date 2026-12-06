@@ -135,9 +135,7 @@
     for (const [attr, apply] of Object.entries(INDICATORS)) {
       document.querySelectorAll(`[${attr}]`).forEach((el) => apply(el, el.getAttribute(attr)));
     }
-    document.querySelectorAll("input[data-step]").forEach((input) => {
-      input.checked = store.progress.isDone(input.dataset.reading, input.dataset.step);
-    });
+    refreshSteps();
     document.querySelectorAll("[data-score-value]").forEach((button) => {
       const score = store.confidence.get(button.dataset.scoreReading, button.dataset.scoreLo);
       button.setAttribute("aria-pressed", String(score === Number(button.dataset.scoreValue)));
@@ -163,28 +161,64 @@
 
   // ------------------------------------------------------------------ étapes
 
-  /** Pastilles ①②③④, pour les listes de readings. */
+  const DEGREES = Array.from({ length: FRM.MAX_DEGREE }, (_, i) => i + 1);
+
+  /** Pastilles ①–⑤ des listes de readings, colorées selon le degré ; un clic sur une étape notée
+   *  à la main ouvre le choix du degré, les étapes calculées ne se règlent pas. */
   function stepChips(reading) {
-    const chips = FRM.STEPS.map(
-      (s) => `
-  <label class="chip-box" title="${esc(`${s.n}. ${s.label}`)}">
-    <input type="checkbox" data-reading="${reading.id}" data-step="${s.id}" aria-label="${esc(`${reading.title} : ${s.label}`)}">
-    <span class="chip">${s.n}</span>
-  </label>`
-    );
+    const chips = FRM.STEPS.map((s) => {
+      const choices = DEGREES.map((d) => `<option value="${d}">${d} / ${FRM.MAX_DEGREE}</option>`).join("");
+      const select = s.computed
+        ? ""
+        : `<select data-reading="${reading.id}" data-step="${s.id}" aria-label="${esc(`${reading.title} : ${s.label}, degré`)}"><option value="0">Non commencé</option>${choices}</select>`;
+      return `<label class="chip-box${s.computed ? " is-computed" : ""}" data-step-chip="${reading.id}:${s.id}">${select}<span class="chip">${s.n}</span></label>`;
+    });
     return `<div class="chips">${chips.join("")}</div>`;
   }
 
-  /** Cases détaillées avec consigne, pour la page d'un reading. */
+  /** Les cinq étapes avec consigne et degré, pour la page d'un reading. */
   function stepList(reading) {
     return FRM.STEPS.map((s) => {
-      const id = `step-${reading.id}-${s.id}`;
+      const boxes = DEGREES.map((d) =>
+        s.computed
+          ? `<span class="degree-box" data-degree="${d}">${d}</span>`
+          : `<button type="button" class="degree-box" data-degree="${d}" data-reading="${reading.id}" data-step="${s.id}" aria-label="${esc(`${s.label} : ${d} sur ${FRM.MAX_DEGREE}`)}">${d}</button>`
+      );
       return `
-<div class="check-item">
-  <input type="checkbox" id="${id}" data-reading="${reading.id}" data-step="${s.id}">
-  <label for="${id}"><div class="ctitle">${s.n}. ${esc(s.label)}</div><div class="cdesc">${esc(s.hint)}</div></label>
+<div class="check-item" data-step-row="${reading.id}:${s.id}">
+  <div class="step-text"><div class="ctitle">${s.n}. ${esc(s.label)}</div><div class="cdesc">${esc(s.hint)}</div></div>
+  <div class="step-degree"><div class="degrees${s.computed ? " is-computed" : ""}">${boxes.join("")}</div><div class="cdesc" data-step-detail></div></div>
 </div>`;
     }).join("");
+  }
+
+  const stateOfKey = (key) => {
+    const [readingId, stepId] = key.split(":");
+    const step = FRM.STEPS.find((s) => s.id === stepId);
+    return { step, ...FRM.stepState(FRM.findReading(readingId), step) };
+  };
+  const countText = ({ step, count, total }) => `${count} / ${total} ${step.unit}`;
+
+  /** Colours and texts of the step chips and rows of the page. */
+  function refreshSteps() {
+    document.querySelectorAll("[data-step-chip]").forEach((el) => {
+      const state = stateOfKey(el.dataset.stepChip);
+      const { step, degree } = state;
+      el.title = `${step.n}. ${step.label} : ${degree} / ${FRM.MAX_DEGREE}${step.computed ? ` (${countText(state)})` : ""}`;
+      el.querySelector(".chip").className = `chip deg-${degree}`;
+      const select = el.querySelector("select");
+      if (select) select.value = String(degree);
+    });
+    document.querySelectorAll("[data-step-row]").forEach((row) => {
+      const state = stateOfKey(row.dataset.stepRow);
+      const { step, degree } = state;
+      row.querySelectorAll("[data-degree]").forEach((box) => {
+        const value = Number(box.dataset.degree);
+        box.className = `degree-box${value <= degree ? ` deg-${degree}` : ""}`;
+        if (box.matches("button")) box.setAttribute("aria-pressed", String(value === degree));
+      });
+      row.querySelector("[data-step-detail]").textContent = step.computed ? countText(state) : degree ? `${degree} / ${FRM.MAX_DEGREE}` : "Non commencé";
+    });
   }
 
   const stepLegend = () => FRM.STEPS.map((s) => `${s.n}. ${esc(s.label)}`).join(" · ");
@@ -411,13 +445,21 @@
   document.addEventListener("focusin", (event) => event.target.closest("header.top")?.classList.remove("is-hidden"));
 
   document.addEventListener("change", (event) => {
-    const input = event.target.closest("input[data-step]");
-    if (!input) return;
-    store.progress.set(input.dataset.reading, input.dataset.step, input.checked);
+    const select = event.target.closest("select[data-step]");
+    if (!select) return;
+    store.progress.set(select.dataset.reading, select.dataset.step, select.value);
     refresh();
   });
 
   document.addEventListener("click", (event) => {
+    const degreeButton = event.target.closest("button[data-degree]");
+    if (degreeButton) {
+      const { reading, step, degree } = degreeButton.dataset;
+      const current = store.progress.degree(reading, step);
+      store.progress.set(reading, step, current === Number(degree) ? 0 : degree); // re-cliquer efface
+      refresh();
+      return;
+    }
     const scoreButton = event.target.closest("[data-score-value]");
     if (scoreButton) {
       const { scoreReading, scoreLo, scoreValue } = scoreButton.dataset;

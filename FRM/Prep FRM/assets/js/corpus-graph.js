@@ -249,7 +249,7 @@
     const where = books.length ? `${books.length > 1 ? "Livres" : "Livre"} : ${books.join(", ")}` : "Aucun livre";
     const type = FRM.entryType(e.type).label;
     return `
-<g class="gnode etype-${e.type}${node.ghost ? " is-ghost" : ""}" data-gnode="${esc(e.id)}" transform="translate(${(node.px - NODE_W / 2).toFixed(1)},${(node.py - NODE_H / 2).toFixed(1)})" tabindex="0">
+<g class="gnode etype-${e.type}${node.ghost ? " is-ghost" : ""}" data-gnode="${esc(e.id)}" data-entry-preview="${esc(e.id)}" transform="translate(${(node.px - NODE_W / 2).toFixed(1)},${(node.py - NODE_H / 2).toFixed(1)})" tabindex="0">
   <title>${esc(`${type} · ${e.titre}${node.ghost ? " (entrée liée, en grisé)" : ""} — double-clic pour ouvrir`)}</title>
   <rect class="gbox" width="${NODE_W}" height="${NODE_H}" rx="8"></rect>
   <rect class="gdot" x="10" y="11" width="8" height="8" rx="2"></rect>
@@ -319,9 +319,6 @@
     const edges = [...svg.querySelectorAll("[data-gedge]")];
     let pinned = null;
 
-    // Preview card of the box under the pointer (entry-preview.js).
-    const preview = FRM.entryPreview.create(container);
-
     // ---------------------------------------------------------- the view: like a map
     // Drag the background to move, wheel (or double-click the background) to zoom around the
     // pointer (choice of Baptiste, 2026-10-07). The camera is the drawing point at the centre of
@@ -345,7 +342,6 @@
       const s = clampScale(scale);
       cam = { cx: px - ((px - cam.cx) * cam.scale) / s, cy: py - ((py - cam.cy) * cam.scale) / s, scale: s };
       apply();
-      preview.hide();
     }
     /** Real size: the drawing centred across, its top at the top (centred when it fits). */
     function realSize() {
@@ -399,7 +395,7 @@
 
     const titleLink = (id) => {
       const e = FRM.findEntry(id);
-      return e ? `<a href="${ui.entryHref(e)}">${esc(e.titre)}</a>` : esc(id);
+      return e ? `<a href="${ui.entryHref(e)}" data-entry-preview="${esc(e.id)}">${esc(e.titre)}</a>` : esc(id);
     };
 
     function focus(id) {
@@ -455,7 +451,6 @@
         if (!pan.moved) {
           pan.moved = true;
           svg.classList.add("is-panning");
-          preview.hide();
         }
         cam = { ...cam, cx: pan.cx - dx / cam.scale, cy: pan.cy - dy / cam.scale };
         apply();
@@ -464,10 +459,8 @@
       if (!drag) {
         const g = event.target.closest("[data-gnode]");
         if (!pinned) focus(g ? g.dataset.gnode : null);
-        preview.hover(g, g && g.dataset.gnode);
         return;
       }
-      preview.hide();
       const at = toDrawing(event.clientX, event.clientY);
       const dx = at.x - drag.start.x;
       const dy = at.y - drag.start.y;
@@ -497,11 +490,9 @@
         focus(pinned || id);
       }
       drag = null;
-      if (clicked) preview.silence(clicked.dataset.gnode);
     });
     svg.addEventListener("pointerleave", () => {
       if (!pinned && !drag) focus(null);
-      preview.hover(null);
     });
     svg.addEventListener("dblclick", (event) => {
       const g = event.target.closest("[data-gnode]");

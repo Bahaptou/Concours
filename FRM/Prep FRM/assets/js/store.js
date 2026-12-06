@@ -1,4 +1,4 @@
-/* Stockage de nos données de travail : profil, étapes cochées, notes de confiance,
+/* Stockage de nos données de travail : profil, degrés des étapes, notes de confiance,
  * réponses aux questions, marques, historique des séries.
  *
  * Tout tient dans un seul objet, gardé dans le localStorage du navigateur et
@@ -7,15 +7,20 @@
  *   {
  *     "app": "prep-frm", "version": 1, "exportedAt": "2026-09-30T14:05:00.000Z",
  *     "profile":    { "firstName": "…", "lastName": "…" } | null,        (facultatif)
- *     "progress":   { "<readingId>": { "<stepId>": true } },
+ *     "progress":   { "<readingId>": { "course" | "corpus" | "sheet": 1..5 } },
  *     "confidence": { "<readingId>": { "<indice du LO>": 0..4 } },
  *     "attempts":   [ { "q": "315", "reading": 12, "choice": "B", "correct": false,
  *                       "ms": 83000 | null, "at": 1759240000000, "session": "s…" | null } ],
  *     "flags":      { "<questionId>": { "review": true, "unreadable": true } },
  *     "treated":    { "<questionId>": { "at": 1759240000000, "reading": 12 } },   (facultatif)
  *     "sessions":   [ { "id", "mode": "training" | "exam", "label", "startedAt", "finishedAt",
- *                       "total", "answered", "correct", "ms", "timeLimit" } ]
+ *                       "total", "answered", "correct", "ms", "timeLimit",
+ *                       "questions": [ { "q": "315", "reading": 12 } ] } ]   (questions : facultatif,
+ *                       toutes celles d'un examen dans l'ordre, sans réponse comprises)
  *   }
+ *
+ * progress only holds the steps rated by hand: the others are computed (core.js). A step used to
+ * be ticked (true), see cleanProgress.
  *
  * Le profil n'est qu'un repère (à qui est cette progression) : pas de comptes.
  * La série en cours vit à part (ACTIVE_KEY) : elle n'est pas exportée. */
@@ -25,6 +30,8 @@
   const APP = "prep-frm";
   const VERSION = 1;
   const MAX_SCORE = 4;
+  const MAX_DEGREE = 5;
+  const MANUAL_STEPS = ["course", "corpus", "sheet"];
   const STORAGE_KEY = "frm-part1.state.v1";
   const ACTIVE_KEY = "frm-part1.session.v1";
   const LEGACY_KEY = "frm-part1.progress.v1"; // première version : progression seule
@@ -43,12 +50,28 @@
     lastExport: null,
   });
 
+  /** Keeps the degrees (1..5) of the steps rated by hand. Before 2026-11-29 a step was ticked
+   *  (true, now 5) and step ① was "objectives", taken over as "course" (choice of Baptiste). The
+   *  old "questions" and "simulation" ticks are dropped: ② and ④ are computed now, and the
+   *  simulation is part of the corpus. */
+  function cleanProgress(progress) {
+    const degreeOf = (v) => (v === true ? MAX_DEGREE : Number.isInteger(v) && v >= 1 && v <= MAX_DEGREE ? v : null);
+    return Object.fromEntries(
+      Object.entries(progress || {})
+        .map(([id, entry]) => {
+          const values = { ...entry, course: entry?.course ?? entry?.objectives };
+          return [id, Object.fromEntries(MANUAL_STEPS.map((step) => [step, degreeOf(values[step])]).filter(([, v]) => v !== null))];
+        })
+        .filter(([, entry]) => Object.keys(entry).length)
+    );
+  }
+
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved) return { ...emptyState(), ...saved };
+      if (saved) return { ...emptyState(), ...saved, progress: cleanProgress(saved.progress) };
       const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY));
-      return { ...emptyState(), progress: legacy || {} };
+      return { ...emptyState(), progress: cleanProgress(legacy) };
     } catch (e) {
       return emptyState();
     }
@@ -116,7 +139,16 @@
       correct: s.correct,
       ms: isCount(s.ms) ? s.ms : null,
       timeLimit: isCount(s.timeLimit) ? s.timeLimit : null,
+      ...(Array.isArray(s.questions) ? { questions: cleanSessionQuestions(s.questions) } : {}),
     };
+  }
+
+  /** The questions of an exam, in order (unanswered ones included): { q, reading }. */
+  function cleanSessionQuestions(list) {
+    return list
+      .filter((item) => item && typeof item.q === "string" && /^\d+$/.test(item.q) && Number.isInteger(item.reading))
+      .slice(0, 2000)
+      .map((item) => ({ q: item.q, reading: item.reading }));
   }
 
   function cleanFlags(flags) {
@@ -169,8 +201,9 @@
   };
 
   const progress = {
-    isDone: (readingId, stepId) => Boolean(state.progress[readingId] && state.progress[readingId][stepId]),
-    set: (readingId, stepId, done) => write("progress", readingId, stepId, Boolean(done)),
+    /** Degree 0..5 of a step rated by hand (0: not started). */
+    degree: (readingId, stepId) => state.progress[readingId]?.[stepId] || 0,
+    set: (readingId, stepId, degree) => write("progress", readingId, stepId, Number(degree) || null),
   };
 
   const confidence = {
@@ -282,7 +315,7 @@
       );
     return {
       profile: "profile" in data ? cleanProfile(data.profile) : undefined,
-      progress: clean("progress", (v) => v === true),
+      progress: cleanProgress(data.progress),
       confidence: clean("confidence", (v) => Number.isInteger(v) && v >= 0 && v <= MAX_SCORE),
       attempts: cleanList(data.attempts, cleanAttempt),
       flags: cleanFlags(data.flags),
@@ -317,6 +350,7 @@
 
   FRM.store = {
     MAX_SCORE,
+    MAX_DEGREE,
     storageKey: STORAGE_KEY,
     profile,
     progress,

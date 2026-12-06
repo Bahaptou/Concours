@@ -20,7 +20,7 @@
   <h2>${esc(reading.title)}</h2>
   ${ui.meter(`reading:${reading.id}`)}
   ${ui.meter(`reading:${reading.id}`, { kind: "confidence" })}
-  <p class="src">Barre orange : étapes cochées. Barre bleue : confiance, <span data-rated="reading:${reading.id}"></span> LOs notés.</p>
+  <p class="src">Barre orange : degrés des étapes. Barre bleue : confiance, <span data-rated="reading:${reading.id}"></span> LOs notés.</p>
   <div class="refs">
     ${ref(lo.source, lo.page, "Learning objectives", `${ui.plural(lo.items.length, "LO")} · p. ${lo.page}`)}
     ${ref(q.source, q.firstPage, "Questions AnalystPrep", `${ui.plural(q.count, "question")} · ${ui.pageRange(q.firstPage, q.lastPage)}`)}
@@ -92,7 +92,7 @@
     <tbody>${questionRows(list).join("")}</tbody>
   </table></div>
 </details>
-<p class="src">L'étape 2 se coche d'elle-même quand toutes les questions ont été tentées. Source : ${ui.pdfLink(reading.questions.source, reading.questions.firstPage, `${esc(FRM.sources[reading.questions.source].title)}, ${ui.pageRange(reading.questions.firstPage, reading.questions.lastPage)}`)}.</p>`;
+<p class="src">L'étape ② se calcule sur les questions tentées. Source : ${ui.pdfLink(reading.questions.source, reading.questions.firstPage, `${esc(FRM.sources[reading.questions.source].title)}, ${ui.pageRange(reading.questions.firstPage, reading.questions.lastPage)}`)}.</p>`;
     container.querySelector(".q-table-toggle").open = wasOpen;
   }
 
@@ -160,7 +160,7 @@
     ],
     body: `
 ${head()}
-<div class="card"><h2>Étapes</h2>${ui.stepList(reading)}</div>
+<div class="card"><h2>Étapes</h2><p class="small muted">Note chaque étape de 1 à ${FRM.MAX_DEGREE} (re-cliquer efface) ; ② et ④ se calculent seules.</p>${ui.stepList(reading)}</div>
 ${objectives()}
 <div class="card"><h2>Things to Remember · AnalystPrep</h2><div id="remember"><div class="placeholder">Chargement…</div></div></div>
 <div class="card"><h2>Questions AnalystPrep</h2><div id="questions"><div class="placeholder">Chargement des questions…</div></div></div>
@@ -271,7 +271,7 @@ ${tools}
     const row = (entry, via = null) => `
 <a class="entry-row${via ? " is-linked" : ""}" href="${ui.entryHref(entry)}">
   ${ui.typeTag(entry.type)}
-  <span class="etitle">${esc(entry.titre)} <span class="entry-id">${esc(entry.id)}</span>${via ? `<span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span>
+  <span class="etitle"><span data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</span> <span class="entry-id">${esc(entry.id)}</span>${via ? `<span class="elinked">${esc(FRM.linkedLabel(via, FRM.corpusEntries()))}</span>` : ""}</span>
   ${originBadges(entry)}
   <span class="eauthors">${ui.contributorBadges(entry.journal)}</span>
 </a>`;
@@ -348,7 +348,7 @@ ${tools}
       .filter((entry) => entry.type === "simulation" && entry.code)
       .map(
         (entry) => `
-<h3><a href="${ui.entryHref(entry)}">${esc(entry.titre)}</a> ${ui.contributorBadges(entry.journal)}</h3>
+<h3><a href="${ui.entryHref(entry)}" data-entry-preview="${esc(entry.id)}">${esc(entry.titre)}</a> ${ui.contributorBadges(entry.journal)}</h3>
 ${ui.codeBlock(entry.code)}
 ${FRM.runner.slot(entry)}`
       );

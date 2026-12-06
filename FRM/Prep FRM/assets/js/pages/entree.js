@@ -583,7 +583,7 @@ async function start() {
   });
   $("[data-code-tools]").replaceChildren(brickPicker);
   $("[data-run]").replaceChildren(
-    FRM.runner.panel({ code: () => codeView.state.doc.toString(), readings: () => (entry ? entry.data.readings : []) })
+    FRM.runner.panel({ code: () => codeView.state.doc.toString() })
   );
 
   // ---------------------------------------------------------- delete
