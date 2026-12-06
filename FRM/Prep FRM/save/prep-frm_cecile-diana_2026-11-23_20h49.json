@@ -1,0 +1,207 @@
+{
+  "app": "prep-frm",
+  "version": 1,
+  "exportedAt": "2026-11-23T19:49:57.733Z",
+  "profile": {
+    "firstName": "Cécile",
+    "lastName": "Diana"
+  },
+  "progress": {},
+  "confidence": {
+    "12": {
+      "0": 2,
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3,
+      "6": 3
+    },
+    "13": {
+      "0": 3,
+      "1": 3,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 3
+    }
+  },
+  "attempts": [
+    {
+      "q": "4323",
+      "reading": 9,
+      "choice": "C",
+      "correct": true,
+      "ms": 43087,
+      "at": 1794764889771,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "52",
+      "reading": 3,
+      "choice": "C",
+      "correct": true,
+      "ms": 95505,
+      "at": 1794765018785,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "10",
+      "reading": 1,
+      "choice": "D",
+      "correct": true,
+      "ms": 47128,
+      "at": 1794765081287,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "3729",
+      "reading": 4,
+      "choice": "D",
+      "correct": false,
+      "ms": 145230,
+      "at": 1794765280150,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "288",
+      "reading": 10,
+      "choice": "D",
+      "correct": true,
+      "ms": 97784,
+      "at": 1794765501848,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "420",
+      "reading": 10,
+      "choice": "B",
+      "correct": true,
+      "ms": 64454,
+      "at": 1794765662649,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "3487",
+      "reading": 5,
+      "choice": "B",
+      "correct": true,
+      "ms": 203045,
+      "at": 1794765945239,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "212",
+      "reading": 5,
+      "choice": "C",
+      "correct": false,
+      "ms": 42001,
+      "at": 1794766000182,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "4328",
+      "reading": 9,
+      "choice": "C",
+      "correct": false,
+      "ms": 108048,
+      "at": 1794766116204,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "3723",
+      "reading": 4,
+      "choice": "B",
+      "correct": true,
+      "ms": 41521,
+      "at": 1794766198580,
+      "session": "smwi4neqj"
+    },
+    {
+      "q": "3616",
+      "reading": 12,
+      "choice": "D",
+      "correct": false,
+      "ms": 169316,
+      "at": 1795461331581,
+      "session": "smwtmgmbi"
+    },
+    {
+      "q": "365",
+      "reading": 12,
+      "choice": "B",
+      "correct": true,
+      "ms": 215237,
+      "at": 1795461331581,
+      "session": "smwtmgmbi"
+    },
+    {
+      "q": "3643",
+      "reading": 12,
+      "choice": "C",
+      "correct": true,
+      "ms": 555794,
+      "at": 1795461331581,
+      "session": "smwtmgmbi"
+    },
+    {
+      "q": "3603",
+      "reading": 12,
+      "choice": "C",
+      "correct": false,
+      "ms": 145124,
+      "at": 1795461331581,
+      "session": "smwtmgmbi"
+    },
+    {
+      "q": "3606",
+      "reading": 12,
+      "choice": "D",
+      "correct": true,
+      "ms": 181163,
+      "at": 1795461331581,
+      "session": "smwtmgmbi"
+    }
+  ],
+  "flags": {
+    "212": {
+      "review": true
+    },
+    "3487": {
+      "review": true
+    },
+    "3729": {
+      "review": true
+    },
+    "4328": {
+      "review": true
+    }
+  },
+  "treated": {},
+  "sessions": [
+    {
+      "id": "smwi4neqj",
+      "mode": "training",
+      "label": "Livre 1 · Foundations of Risk Management",
+      "startedAt": 1794764846683,
+      "finishedAt": 1794766201784,
+      "total": 10,
+      "answered": 10,
+      "correct": 7,
+      "ms": 887803,
+      "timeLimit": null
+    },
+    {
+      "id": "smwtmgmbi",
+      "mode": "exam",
+      "label": "Readings · QA-1, QA-2",
+      "startedAt": 1795459890942,
+      "finishedAt": 1795461331582,
+      "total": 10,
+      "answered": 5,
+      "correct": 3,
+      "ms": 1440638,
+      "timeLimit": 1440000
+    }
+  ]
+}
